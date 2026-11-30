@@ -310,6 +310,7 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
       { key: 'g_dates', label: '🏛️ Devine la date', type: 'boolean', default: true },
       { key: 'g_closest', label: '🎯 Au plus proche', type: 'boolean', default: true },
       { key: 'g_order', label: '🔢 Classe 7', type: 'boolean', default: true },
+      { key: 'g_list', label: '📝 Cite-en un max', type: 'boolean', default: true },
       { key: 'g_rank', label: '🏆 Devine le rang', type: 'boolean', default: true },
     ],
   },

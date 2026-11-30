@@ -16,6 +16,10 @@ import { RoundGame, type ChoiceScore, type RoundSpec } from '../RoundGame';
 import { VideoGame } from '../video/VideoGame';
 import { WhoAmIGame } from '../whoami/WhoAmIGame';
 import { OrderGame } from '../order/OrderGame';
+import { ListGame } from '../list/ListGame';
+import { LIST_QUESTIONS, type ListQuestion } from '@content/lists';
+import { freshOrder } from '../../utils/history';
+import type { AnyGameView, GameAction } from '@shared/types';
 
 type Settings = { rounds: number; mode: string } & Record<string, string | number | boolean>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -58,7 +62,7 @@ export class MixGame extends RoundGame<MixItem, MixPrompt, MixExtra, Settings> {
   protected revealMs = 6000;
 
   protected async prepare(): Promise<MixItem[]> {
-    const available = (Object.keys(SUB_GAMES) as GameId[]).filter((g) => g !== 'rank' || RANK_CLIPS.length + customCounts().rank > 0);
+    const available = ([...Object.keys(SUB_GAMES), 'list'] as GameId[]).filter((g) => g !== 'rank' || RANK_CLIPS.length + customCounts().rank > 0);
     // Jeux cochés dans le lobby (tous si aucun)
     const chosen = available.filter((g) => this.settings[`g_${g}`] !== false);
     const games = chosen.length ? chosen : available;
@@ -72,6 +76,12 @@ export class MixGame extends RoundGame<MixItem, MixPrompt, MixExtra, Settings> {
     const pools = new Map<GameId, MixItem[]>();
     await Promise.all(
       [...counts].map(async ([game, n]) => {
+        if (game === 'list') {
+          // « Cite-en un max » n'est pas un jeu à manches : chaque question sera jouée par son propre moteur
+          const qs = freshOrder('list', LIST_QUESTIONS, (q) => q.q).slice(0, n);
+          pools.set(game, qs.map((item) => ({ game, sub: null as unknown as AnyRoundGame, item })));
+          return;
+        }
         const settings: GameSettings = { ...defaultSettings(game), rounds: n + 2 };
         if ('mode' in settings) {
           const m = this.settings.mode === 'mixte' ? (Math.random() < 0.5 ? 'qcm' : 'libre') : this.settings.mode;
@@ -92,6 +102,55 @@ export class MixGame extends RoundGame<MixItem, MixPrompt, MixExtra, Settings> {
       if (next) out.push(next);
     }
     return out;
+  }
+
+  private external: ListGame | null = null;
+
+  protected runExternal(m: MixItem, done: () => void): boolean {
+    if (m.game !== 'list') return false;
+    const ctx = this.ctx;
+    const game = new ListGame(
+      {
+        players: () => ctx.players(),
+        nickname: (id) => ctx.nickname(id),
+        isHost: (id) => ctx.isHost(id),
+        addScore: (id, pts) => ctx.addScore(id, pts),
+        sync: () => ctx.sync(),
+        finish: () => {
+          game.destroy();
+          this.external = null;
+          done();
+        },
+      },
+      { ...defaultSettings('list'), rounds: 1 } as never,
+    );
+    game.preset = [m.item as ListQuestion];
+    this.external = game;
+    game.start();
+    return true;
+  }
+
+  onAction(playerId: string, action: GameAction) {
+    if (this.external) return this.external.onAction(playerId, action);
+    super.onAction(playerId, action);
+  }
+
+  skip() {
+    if (this.external) return this.external.skip();
+    super.skip();
+  }
+
+  view(playerId: string) {
+    if (this.external) {
+      const v = this.external.view(playerId);
+      return { ...v, gameId: 'mix', round: this.index + 1, totalRounds: this.items.length } as unknown as ReturnType<RoundGame<MixItem, MixPrompt, MixExtra, Settings>['view']>;
+    }
+    return super.view(playerId);
+  }
+
+  destroy() {
+    this.external?.destroy();
+    super.destroy();
   }
 
   protected buildRound(m: MixItem): RoundSpec<MixPrompt, MixExtra> {

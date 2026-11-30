@@ -29,6 +29,8 @@ interface Group {
 export class ListGame extends GameModule<Settings> {
   readonly gameId = 'list' as const;
   private questions: ListQuestion[] = [];
+  /** Questions imposées (Méli-mélo) */
+  preset?: ListQuestion[];
   private index = -1;
   private phase: ListView['phase'] = 'intro';
   private endsAt: number | null = null;
@@ -37,7 +39,7 @@ export class ListGame extends GameModule<Settings> {
   private gained: Record<string, number> = {};
 
   start() {
-    this.questions = freshOrder('list', LIST_QUESTIONS, (q) => q.q).slice(0, this.settings.rounds);
+    this.questions = this.preset ?? freshOrder('list', LIST_QUESTIONS, (q) => q.q).slice(0, this.settings.rounds);
     this.next();
   }
 

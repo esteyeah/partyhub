@@ -103,6 +103,11 @@ export abstract class RoundGame<Item, P, X = unknown, S extends GameSettings = G
     return freshOrder(this.gameId, pool, (x) => this.historyId(x));
   }
 
+  /** Permet de jouer une manche avec un autre moteur de jeu ; `done` passe à la manche suivante */
+  protected runExternal(_item: Item, _done: () => void): boolean {
+    return false;
+  }
+
   /** Classement (jeu « Classe 7 ») : points selon l'ordre proposé */
   protected scoreOrder(_item: Item, _spec: RoundSpec<P, X>, _order: number[], _ms: number): ChoiceScore & { label?: string } {
     return { points: 0, correct: false };
@@ -155,6 +160,11 @@ export abstract class RoundGame<Item, P, X = unknown, S extends GameSettings = G
     this.index++;
     if (this.index >= this.items.length) {
       this.ctx.finish();
+      return;
+    }
+    // Manche déléguée à un autre jeu (Méli-mélo : « Cite-en un max »)
+    if (this.runExternal(this.items[this.index], () => this.nextRound())) {
+      this.spec = null;
       return;
     }
     this.spec = this.buildRound(this.items[this.index], this.index);
