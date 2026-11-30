@@ -426,6 +426,8 @@ export interface ListView {
   /** Réponses regroupées (validation et révélation) */
   groups: { key: string; label: string; known: boolean; valid: boolean; by: string[] }[];
   gained: Record<string, number>;
+  /** Points perdus par réponse refusée (0 = pas de malus) */
+  malus: number;
   /** Quelques bonnes réponses que personne n'a citées */
   missed: string[];
 }

@@ -38,7 +38,7 @@ export function ListView({ view, room, you }: GameViewProps<View>) {
               <Avatar player={p} size="sm" />
               <span className={`flex-1 truncate ${p.id === you ? 'font-bold' : ''}`}>{p.nickname}</span>
               {view.phase === 'reveal' ? (
-                <span className="font-mono font-bold text-emerald-300">+{view.gained[p.id] ?? 0}</span>
+                <span className={`font-mono font-bold ${(view.gained[p.id] ?? 0) < 0 ? 'text-rose-300' : 'text-emerald-300'}`}>{(view.gained[p.id] ?? 0) < 0 ? '' : '+'}{view.gained[p.id] ?? 0}</span>
               ) : (
                 <span className="font-mono text-sm text-zinc-400">{view.counts[p.id] ?? 0} rép.</span>
               )}
@@ -87,7 +87,7 @@ function Answering({ view }: { view: View }) {
         </AnimatePresence>
       </div>
       <p className="text-center text-xs text-zinc-500">
-        {view.mine.length} réponse{view.mine.length > 1 ? 's' : ''} · les petites fautes sont tolérées · clique sur une réponse pour la retirer
+        {view.mine.length} réponse{view.mine.length > 1 ? 's' : ''}{view.malus ? ` · ⚠️ −${view.malus} par réponse refusée` : ''} · les petites fautes sont tolérées · clique sur une réponse pour la retirer
       </p>
     </div>
   );
@@ -102,7 +102,7 @@ function Validation({ view, players, isHost, you }: { view: View; players: Map<s
           ? isHost
             ? 'Clique sur une réponse pour la valider ✅ ou la refuser ❌, puis confirme. Les réponses connues sont déjà validées.'
             : 'L’hôte valide les réponses…'
-          : '+100 par bonne réponse, +50 si tu es le seul à l’avoir trouvée'}
+          : `+100 par bonne réponse, +50 si tu es le seul à l’avoir trouvée${view.malus ? ` · −${view.malus} par réponse refusée` : ''}`}
       </p>
       <div className="grid gap-1.5 sm:grid-cols-2">
         {view.groups.map((g) => (

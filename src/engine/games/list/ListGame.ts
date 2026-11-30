@@ -4,7 +4,7 @@ import { freshOrder, remember } from '../../utils/history';
 import { levenshtein, normalize, tolerance } from '../../utils/fuzzy';
 import { GameModule } from '../GameModule';
 
-type Settings = { rounds: number; time: string };
+type Settings = { rounds: number; time: string; malus?: string };
 
 const INTRO_MS = 3000;
 const REVEAL_MS = 10000;
@@ -109,11 +109,16 @@ export class ListGame extends GameModule<Settings> {
   private reveal() {
     this.clearTimers();
     this.gained = {};
+    const malus = Number(this.settings.malus ?? 0);
     for (const g of this.groups) {
-      if (!g.valid) continue;
+      if (!g.valid) {
+        // Option : malus pour chaque réponse refusée
+        if (malus) for (const pid of g.by) this.gained[pid] = (this.gained[pid] ?? 0) - malus;
+        continue;
+      }
       for (const pid of g.by) this.gained[pid] = (this.gained[pid] ?? 0) + POINTS + (g.by.length === 1 && this.answers.size > 1 ? UNIQUE_BONUS : 0);
     }
-    for (const [pid, pts] of Object.entries(this.gained)) this.ctx.addScore(pid, pts);
+    for (const [pid, pts] of Object.entries(this.gained)) if (pts) this.ctx.addScore(pid, pts);
     this.phase = 'reveal';
     this.endsAt = this.now() + REVEAL_MS;
     this.setTimer(REVEAL_MS, () => this.next());
@@ -169,6 +174,7 @@ export class ListGame extends GameModule<Settings> {
       counts: Object.fromEntries([...this.ctx.players()].map((p) => [p.id, this.answers.get(p.id)?.length ?? 0])),
       groups: this.phase === 'validate' || this.phase === 'reveal' ? this.groups.map(({ key, label, known, valid, by }) => ({ key, label, known, valid, by })) : [],
       gained: this.gained,
+      malus: Number(this.settings.malus ?? 0),
       missed:
         this.phase === 'reveal' && q
           ? q.answers.map((a) => a.split('|')[0]).filter((a) => !valid.has(normalize(a))).sort(() => Math.random() - 0.5).slice(0, 12)

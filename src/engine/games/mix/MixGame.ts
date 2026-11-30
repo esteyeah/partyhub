@@ -122,7 +122,7 @@ export class MixGame extends RoundGame<MixItem, MixPrompt, MixExtra, Settings> {
           done();
         },
       },
-      { ...defaultSettings('list'), rounds: 1 } as never,
+      { ...defaultSettings('list'), rounds: 1, malus: String(this.settings.list_malus ?? '0') } as never,
     );
     game.preset = [m.item as ListQuestion];
     this.external = game;

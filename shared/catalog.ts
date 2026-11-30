@@ -311,6 +311,17 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
       { key: 'g_closest', label: '🎯 Au plus proche', type: 'boolean', default: true },
       { key: 'g_order', label: '🔢 Classe 7', type: 'boolean', default: true },
       { key: 'g_list', label: '📝 Cite-en un max', type: 'boolean', default: true },
+      {
+        key: 'list_malus',
+        label: '📝 Cite-en un max : mauvaises réponses',
+        type: 'select',
+        options: [
+          { value: '0', label: '😇 Pas de malus' },
+          { value: '50', label: '😬 −50 par réponse refusée' },
+          { value: '100', label: '😈 −100 par réponse refusée' },
+        ],
+        default: '0',
+      },
       { key: 'g_rank', label: '🏆 Devine le rang', type: 'boolean', default: true },
     ],
   },
@@ -325,6 +336,17 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
     settings: [
       { key: 'rounds', label: 'Questions', type: 'number', min: 1, max: 15, default: 5 },
       { key: 'time', label: 'Temps / question', type: 'select', options: timeOptions([45, 60, 90, 120]), default: '60' },
+      {
+        key: 'malus',
+        label: 'Mauvaises réponses',
+        type: 'select',
+        options: [
+          { value: '0', label: '😇 Pas de malus' },
+          { value: '50', label: '😬 −50 par réponse refusée' },
+          { value: '100', label: '😈 −100 par réponse refusée' },
+        ],
+        default: '0',
+      },
     ],
   },
   order: {
