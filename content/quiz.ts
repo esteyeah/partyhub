@@ -17,6 +17,7 @@ export interface QuizQuestion {
 export const QUIZ_QUESTIONS: QuizQuestion[] = [
   // 🌍 Culture générale
   { category: 'culture', question: 'Dans une série comique, qui répète régulièrement « N’est-elle pas grandiose ? »', choices: ['Franklin (Ma famille d’abord)', 'Junior (Ma famille d’abord)', 'Steve Urkel (La Vie de famille)', 'Carlton (Le Prince de Bel-Air)'], answer: 0 },
+  { category: 'culture', question: 'En 2022, Ed Sheeran sort des versions de « 2step » avec un artiste de chaque pays. Quel rappeur a représenté la France ?', choices: ['Leto', 'Ninho', 'Gazo', 'Tiakola'], answer: 0, explanation: '« 2step » (feat. Leto). La chanson vient de l’album « = » sorti en 2021.' },
   { category: 'culture', question: 'Quand le rappeur Werenoi est-il mort ?', choices: ['Février 2025', 'Mai 2025', 'Novembre 2024', 'Mars 2024'], answer: 1, explanation: 'Werenoi est mort le 17 mai 2025.' },
   { category: 'culture', question: 'Quelle est la capitale de l’Australie ?', choices: ['Sydney', 'Melbourne', 'Canberra', 'Perth'], answer: 2 },
   { category: 'culture', question: 'Combien de cœurs possède une pieuvre ?', choices: ['1', '2', '3', '8'], answer: 2, explanation: 'Deux cœurs pour les branchies, un pour le reste du corps.' },

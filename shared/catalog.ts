@@ -313,6 +313,19 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
       { key: 'g_rank', label: '🏆 Devine le rang', type: 'boolean', default: true },
     ],
   },
+  list: {
+    id: 'list',
+    name: 'Cite-en un max',
+    emoji: '📝',
+    tagline: 'Cite le plus de réponses possible',
+    description:
+      'Une question à réponses multiples (un jeu de société, un pays d’Afrique, un rappeur français…). Tape un maximum de réponses avant la fin du chrono, puis l’hôte valide ou refuse chaque réponse. 100 pts par bonne réponse, +50 si tu es le seul à l’avoir trouvée.',
+    gradient: 'from-sky-500 to-indigo-600',
+    settings: [
+      { key: 'rounds', label: 'Questions', type: 'number', min: 1, max: 15, default: 5 },
+      { key: 'time', label: 'Temps / question', type: 'select', options: timeOptions([45, 60, 90, 120]), default: '60' },
+    ],
+  },
   order: {
     id: 'order',
     name: 'Classe 7',

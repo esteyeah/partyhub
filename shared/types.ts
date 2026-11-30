@@ -4,7 +4,7 @@
  * les "vues" (snapshots) qu'il reçoit et envoyer des actions.
  */
 
-export type GameId = 'quiz' | 'blindtest' | 'video' | 'rank' | 'pixel' | 'whoami' | 'movietitle' | 'blindyear' | 'dates' | 'mix' | 'auction' | 'closest' | 'eleven' | 'order';
+export type GameId = 'quiz' | 'blindtest' | 'video' | 'rank' | 'pixel' | 'whoami' | 'movietitle' | 'blindyear' | 'dates' | 'mix' | 'auction' | 'closest' | 'eleven' | 'order' | 'list';
 
 export type SettingValue = string | number | boolean;
 export type GameSettings = Record<string, SettingValue>;
@@ -409,7 +409,28 @@ export interface AuctionView {
   results: ElevenTeamResult[] | null;
 }
 
-export type AnyGameView = RoundGameView | ElevenView | AuctionView;
+export interface ListView {
+  kind: 'list';
+  gameId: 'list';
+  /** intro → question (on cite) → validate (l'hôte valide) → reveal (points) */
+  phase: 'intro' | 'question' | 'validate' | 'reveal';
+  round: number;
+  totalRounds: number;
+  endsAt: number | null;
+  durationMs: number;
+  question: string | null;
+  /** Mes réponses */
+  mine: string[];
+  /** Nombre de réponses de chaque joueur */
+  counts: Record<string, number>;
+  /** Réponses regroupées (validation et révélation) */
+  groups: { key: string; label: string; known: boolean; valid: boolean; by: string[] }[];
+  gained: Record<string, number>;
+  /** Quelques bonnes réponses que personne n'a citées */
+  missed: string[];
+}
+
+export type AnyGameView = RoundGameView | ElevenView | AuctionView | ListView;
 
 /* ------------------------------------------------------------------ */
 /* Actions envoyées par le client                                      */
@@ -422,6 +443,11 @@ export type GameAction =
   | { type: 'number'; value: number }
   /** Classement : indices des propositions dans l'ordre choisi */
   | { type: 'order'; order: number[] }
+  /** Cite-en un max : ajouter / retirer une réponse ; hôte : valider ou refuser, puis confirmer */
+  | { type: 'listAdd'; text: string }
+  | { type: 'listRemove'; text: string }
+  | { type: 'listToggle'; key: string }
+  | { type: 'listConfirm' }
   | { type: 'pick'; footballerId: string }
   /** Enchères : offre (montant en M€) ou passer son tour */
   | { type: 'bid'; amount: number }

@@ -14,6 +14,7 @@ import { RankView } from './rank/RankView';
 import type { GameViewComponent } from './types';
 import { VideoView } from './video/VideoView';
 import { OrderView } from './order/OrderView';
+import { ListView } from './list/ListView';
 
 /**
  * Registre des vues client : gameId -> composant React.
@@ -34,4 +35,5 @@ export const GAME_VIEWS: Record<GameId, GameViewComponent> = {
   closest: ClosestView,
   eleven: ElevenView,
   order: OrderView as never,
+  list: ListView,
 };
