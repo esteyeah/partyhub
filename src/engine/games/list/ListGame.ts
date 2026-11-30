@@ -3,6 +3,7 @@ import type { GameAction, ListView } from '@shared/types';
 import { freshOrder, remember } from '../../utils/history';
 import { levenshtein, normalize, tolerance } from '../../utils/fuzzy';
 import { GameModule } from '../GameModule';
+import { ANECDOTES } from '@content/anecdotes';
 
 type Settings = { rounds: number; time: string; malus?: string };
 
@@ -175,6 +176,7 @@ export class ListGame extends GameModule<Settings> {
       groups: this.phase === 'validate' || this.phase === 'reveal' ? this.groups.map(({ key, label, known, valid, by }) => ({ key, label, known, valid, by })) : [],
       gained: this.gained,
       malus: Number(this.settings.malus ?? 0),
+      anecdote: this.phase === 'reveal' && q ? ANECDOTES[q.q] : undefined,
       missed:
         this.phase === 'reveal' && q
           ? q.answers.map((a) => a.split('|')[0]).filter((a) => !valid.has(normalize(a))).sort(() => Math.random() - 0.5).slice(0, 12)

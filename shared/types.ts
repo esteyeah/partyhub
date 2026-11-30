@@ -145,6 +145,8 @@ export interface RoundGameView<P = unknown, X = unknown> {
     stats: number[] | null;
     results: RoundResult[];
     extra: X | null;
+    /** Anecdrôle (funny) ou anecdote intéressante */
+    anecdote?: { text: string; funny: boolean };
   } | null;
   message?: string;
 }
@@ -428,6 +430,7 @@ export interface ListView {
   gained: Record<string, number>;
   /** Points perdus par réponse refusée (0 = pas de malus) */
   malus: number;
+  anecdote?: { text: string; funny: boolean };
   /** Quelques bonnes réponses que personne n'a citées */
   missed: string[];
 }

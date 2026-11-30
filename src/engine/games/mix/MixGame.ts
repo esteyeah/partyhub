@@ -176,6 +176,11 @@ export class MixGame extends RoundGame<MixItem, MixPrompt, MixExtra, Settings> {
     return call(m.sub).scoreOrder(m.item, m.inner!, order, ms);
   }
 
+  protected anecdoteFor(m: unknown) {
+    const x = m as MixItem;
+    return x?.sub ? call(x.sub).anecdoteFor(x.item) : undefined;
+  }
+
   protected historyKey(m: MixItem): string {
     return m.game;
   }

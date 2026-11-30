@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import type { ListView as View, PlayerPublic } from '@shared/types';
 import { Avatar } from '@/components/ui/Avatar';
+import { AnecdoteBox } from '@/components/ui/AnecdoteBox';
 import { TimerRing } from '@/components/ui/Timer';
 import { sendAction } from '@/lib/net';
 import type { GameViewProps } from '../types';
@@ -128,6 +129,7 @@ function Validation({ view, players, isHost, you }: { view: View; players: Map<s
           Confirmer la validation
         </button>
       )}
+      {view.phase === 'reveal' && <AnecdoteBox anecdote={view.anecdote} />}
       {view.phase === 'reveal' && view.missed.length > 0 && (
         <p className="text-center text-xs text-zinc-400">Personne n’a pensé à : {view.missed.join(', ')}…</p>
       )}

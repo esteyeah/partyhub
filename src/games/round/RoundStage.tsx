@@ -4,6 +4,7 @@ import { AnimatePresence, Reorder, motion } from 'framer-motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { PlayerPublic, RoomSnapshot, RoundGameView } from '@shared/types';
 import { Avatar } from '@/components/ui/Avatar';
+import { AnecdoteBox } from '@/components/ui/AnecdoteBox';
 import { TimerBar, TimerRing } from '@/components/ui/Timer';
 import { CHOICE_STYLES } from '@/lib/colors';
 import { sendAction } from '@/lib/net';
@@ -407,6 +408,7 @@ function RevealPanel<P, X>({ view, players, extra }: { view: RoundGameView<P, X>
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="panel p-5">
       {extra}
+      <AnecdoteBox anecdote={reveal.anecdote} />
       <ul className="grid gap-2 sm:grid-cols-2">
         {reveal.results.map((r, i) => {
           const p = byId.get(r.playerId);

@@ -11,6 +11,7 @@ import type {
 } from '@shared/types';
 import { GameModule, speedPoints } from './GameModule';
 import { freshOrder, remember } from '../utils/history';
+import { ANECDOTES, type Anecdote } from '@content/anecdotes';
 
 /** Description d'une manche, construite par chaque jeu à partir de son contenu. */
 export interface RoundSpec<P, X> {
@@ -94,6 +95,15 @@ export abstract class RoundGame<Item, P, X = unknown, S extends GameSettings = G
     const o = item as any;
     const v = o?.q ?? o?.question ?? o?.text ?? o?.title ?? o?.answer ?? o?.image ?? o?.name ?? o?.clip?.id;
     return typeof v === 'string' ? v : undefined;
+  }
+  /** Anecdote (drôle ou intéressante) liée à cet élément, affichée à la révélation */
+  protected anecdoteFor(item: unknown): Anecdote | undefined {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const o = item as any;
+    for (const k of [o?.theme?.id, o?.name, o?.answer, o?.q, o?.question, o?.text, o?.title]) {
+      if (typeof k === 'string' && ANECDOTES[k]) return ANECDOTES[k];
+    }
+    return undefined;
   }
   protected historyKey(_item: Item): string {
     return this.gameId;
@@ -443,6 +453,7 @@ export abstract class RoundGame<Item, P, X = unknown, S extends GameSettings = G
               stats: this.stats,
               results: this.results,
               extra: spec.extra ?? null,
+              anecdote: this.anecdoteFor(this.items[this.index]),
             }
           : null,
       message: this.message,

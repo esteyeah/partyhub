@@ -133,6 +133,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
 
   // ───────── Pack 3 : thèmes ─────────
   // ⚽ Foot (aussi utilisées pour les duels de « Compose ton 11 »)
+  { category: 'culture', theme: 'foot', question: 'Qui a remporté le Ballon d’Or 2026 ?', choices: ['Lamine Yamal', 'Harry Kane', 'Kylian Mbappé', 'Michael Olise'], answer: 1 },
   { category: 'culture', theme: 'foot', question: 'Qui a remporté le Ballon d’Or 2025 ?', choices: ['Lamine Yamal', 'Ousmane Dembélé', 'Kylian Mbappé', 'Vitinha'], answer: 1 },
   { category: 'culture', theme: 'foot', question: 'Combien de Coupes du monde l’équipe de France a-t-elle gagnées ?', choices: ['1', '2', '3', '4'], answer: 1, explanation: '1998 et 2018.' },
   { category: 'culture', theme: 'foot', question: 'Quel joueur détient le record de Ballons d’Or ?', choices: ['Cristiano Ronaldo', 'Lionel Messi', 'Michel Platini', 'Johan Cruyff'], answer: 1, explanation: 'Messi en compte 8.' },
