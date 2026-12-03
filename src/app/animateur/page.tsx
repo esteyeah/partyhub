@@ -389,9 +389,9 @@ function PixelImage({ wiki, sharp, onMissing }: { wiki: string; sharp: boolean; 
     if (src === null) onMissing();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src]);
-  const level = sharp ? 4 : step;
-  const blur = [26, 16, 9, 4, 0][level];
-  const scale = [3.4, 2.5, 1.8, 1.3, 1][level];
+  const level = sharp ? 6 : step;
+  const blur = [26, 20, 15, 10, 6, 3, 0][level];
+  const scale = [3.4, 2.8, 2.3, 1.9, 1.5, 1.2, 1][level];
   if (src === undefined) return <p className="text-sm text-zinc-500">Chargement de l’image…</p>;
   if (src === null) return <p className="text-sm text-zinc-500">Image indisponible, on passe à la suivante…</p>;
   return (
@@ -400,9 +400,9 @@ function PixelImage({ wiki, sharp, onMissing }: { wiki: string; sharp: boolean; 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt="" onError={() => setSrc(null)} className="h-full w-full object-contain transition-all duration-500" style={{ filter: `blur(${blur}px)`, transform: `scale(${scale})` }} />
       </div>
-      {!sharp && step < 4 && (
+      {!sharp && step < 6 && (
         <button onClick={() => setStep((s) => s + 1)} className="w-full rounded-xl bg-teal-500/20 py-2 font-bold text-teal-200">
-          Déflouter un peu ({step + 1}/4)
+          Déflouter un peu ({step + 1}/6)
         </button>
       )}
     </div>
