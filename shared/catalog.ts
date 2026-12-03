@@ -47,6 +47,7 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
         default: 'qcm',
       },
       { key: 'rounds', label: 'Questions', type: 'number', min: 3, max: 25, default: 10 },
+      { key: 'kids', label: '👶 Mode −14 ans', type: 'boolean', default: false },
       { key: 'time', label: 'Temps / question', type: 'select', options: timeOptions([10, 15, 20, 30]), default: '20' },
       {
         key: 'category',
@@ -129,6 +130,7 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
         default: 'mix',
       },
       { key: 'rounds', label: 'Manches', type: 'number', min: 1, max: 20, default: 8 },
+      { key: 'kids', label: '👶 Mode −14 ans', type: 'boolean', default: false },
       { key: 'time', label: 'Temps de vote', type: 'select', options: timeOptions([10, 15, 20]), default: '15' },
     ],
   },
@@ -165,6 +167,7 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
         default: 'mix',
       },
       { key: 'rounds', label: 'Images', type: 'number', min: 3, max: 25, default: 10 },
+      { key: 'kids', label: '👶 Mode −14 ans', type: 'boolean', default: false },
       { key: 'time', label: 'Temps / image', type: 'select', options: timeOptions([20, 30, 45]), default: '30' },
     ],
   },
@@ -191,6 +194,7 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
         default: 'mix',
       },
       { key: 'rounds', label: 'Manches', type: 'number', min: 3, max: 20, default: 8 },
+      { key: 'kids', label: '👶 Mode −14 ans', type: 'boolean', default: false },
       { key: 'time', label: 'Temps / indice', type: 'select', options: timeOptions([6, 8, 10, 12]), default: '8' },
     ],
   },
@@ -226,6 +230,7 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
         default: 'mix',
       },
       { key: 'rounds', label: 'Films', type: 'number', min: 3, max: 25, default: 10 },
+      { key: 'kids', label: '👶 Mode −14 ans', type: 'boolean', default: false },
       { key: 'time', label: 'Temps / film', type: 'select', options: timeOptions([10, 15, 20, 30]), default: '15' },
     ],
   },
@@ -276,6 +281,7 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
         default: 'mix',
       },
       { key: 'rounds', label: 'Dates', type: 'number', min: 3, max: 25, default: 10 },
+      { key: 'kids', label: '👶 Mode −14 ans', type: 'boolean', default: false },
       { key: 'time', label: 'Temps / date', type: 'select', options: timeOptions([15, 20, 30]), default: '20' },
     ],
   },
@@ -289,6 +295,7 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
     gradient: 'from-fuchsia-500 to-violet-600',
     settings: [
       { key: 'rounds', label: 'Questions', type: 'number', min: 5, max: 50, default: 20 },
+      { key: 'kids', label: '👶 Mode −14 ans', type: 'boolean', default: false },
       {
         key: 'mode',
         label: 'Réponses',
@@ -335,6 +342,7 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
     gradient: 'from-sky-500 to-indigo-600',
     settings: [
       { key: 'rounds', label: 'Questions', type: 'number', min: 1, max: 15, default: 5 },
+      { key: 'kids', label: '👶 Mode −14 ans', type: 'boolean', default: false },
       { key: 'time', label: 'Temps / question', type: 'select', options: timeOptions([45, 60, 90, 120]), default: '60' },
       {
         key: 'malus',
@@ -359,6 +367,7 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
     gradient: 'from-lime-500 to-emerald-600',
     settings: [
       { key: 'rounds', label: 'Thèmes', type: 'number', min: 3, max: 15, default: 6 },
+      { key: 'kids', label: '👶 Mode −14 ans', type: 'boolean', default: false },
       { key: 'time', label: 'Temps / thème', type: 'select', options: timeOptions([60, 90, 120]), default: '90' },
     ],
   },
@@ -372,6 +381,7 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
     gradient: 'from-orange-500 to-red-500',
     settings: [
       { key: 'rounds', label: 'Questions', type: 'number', min: 3, max: 25, default: 10 },
+      { key: 'kids', label: '👶 Mode −14 ans', type: 'boolean', default: false },
       { key: 'time', label: 'Temps / question', type: 'select', options: timeOptions([15, 20, 30]), default: '20' },
     ],
   },

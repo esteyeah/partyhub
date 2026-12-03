@@ -20,6 +20,7 @@ import { ListGame } from '../list/ListGame';
 import { LIST_QUESTIONS, type ListQuestion } from '@content/lists';
 import { freshOrder } from '../../utils/history';
 import type { AnyGameView, GameAction } from '@shared/types';
+import { kidsLists } from '@content/kids';
 
 type Settings = { rounds: number; mode: string } & Record<string, string | number | boolean>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -62,7 +63,7 @@ export class MixGame extends RoundGame<MixItem, MixPrompt, MixExtra, Settings> {
   protected revealMs = 6000;
 
   protected async prepare(): Promise<MixItem[]> {
-    const available = ([...Object.keys(SUB_GAMES), 'list'] as GameId[]).filter((g) => g !== 'rank' || RANK_CLIPS.length + customCounts().rank > 0);
+    const available = ([...Object.keys(SUB_GAMES), 'list'] as GameId[]).filter((g) => !(this.settings.kids && g === 'rank')).filter((g) => g !== 'rank' || RANK_CLIPS.length + customCounts().rank > 0);
     // Jeux cochés dans le lobby (tous si aucun)
     const chosen = available.filter((g) => this.settings[`g_${g}`] !== false);
     const games = chosen.length ? chosen : available;
@@ -78,11 +79,12 @@ export class MixGame extends RoundGame<MixItem, MixPrompt, MixExtra, Settings> {
       [...counts].map(async ([game, n]) => {
         if (game === 'list') {
           // « Cite-en un max » n'est pas un jeu à manches : chaque question sera jouée par son propre moteur
-          const qs = freshOrder('list', LIST_QUESTIONS, (q) => q.q).slice(0, n);
+          const qs = freshOrder('list', kidsLists(!!this.settings.kids), (q) => q.q).slice(0, n);
           pools.set(game, qs.map((item) => ({ game, sub: null as unknown as AnyRoundGame, item })));
           return;
         }
         const settings: GameSettings = { ...defaultSettings(game), rounds: n + 2 };
+        if ('kids' in settings) (settings as Record<string, unknown>).kids = !!this.settings.kids;
         if ('mode' in settings) {
           const m = this.settings.mode === 'mixte' ? (Math.random() < 0.5 ? 'qcm' : 'libre') : this.settings.mode;
           settings.mode = m;
@@ -122,7 +124,7 @@ export class MixGame extends RoundGame<MixItem, MixPrompt, MixExtra, Settings> {
           done();
         },
       },
-      { ...defaultSettings('list'), rounds: 1, malus: String(this.settings.list_malus ?? '0') } as never,
+      { ...defaultSettings('list'), rounds: 1, malus: String(this.settings.list_malus ?? '0'), kids: !!this.settings.kids } as never,
     );
     game.preset = [m.item as ListQuestion];
     this.external = game;

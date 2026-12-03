@@ -2,8 +2,9 @@ import { ORDER_THEMES, type OrderItem, type OrderTheme } from '@content/order';
 import type { OrderExtra, OrderPrompt } from '@shared/types';
 import { shuffle } from '../../utils/random';
 import { RoundGame, type RoundSpec } from '../RoundGame';
+import { KIDS_ORDER, KIDS_ORDER_EXCLUDE } from '@content/kids';
 
-type Settings = { rounds: number; time: string };
+type Settings = { rounds: number; time: string; kids?: boolean };
 type Round = { theme: OrderTheme; picked: OrderItem[]; q: string };
 
 const COUNT = 7;
@@ -36,7 +37,9 @@ export class OrderGame extends RoundGame<Round, OrderPrompt, OrderExtra, Setting
 
   protected prepare(): Round[] {
     // Les thèmes « rares » (ordre alphabétique) n'ont qu'une chance sur trois d'être gardés
-    const pool = ORDER_THEMES.filter((t) => !t.rare || Math.random() < 0.34);
+    const pool = this.settings.kids
+      ? [...ORDER_THEMES.filter((t) => !t.rare && !KIDS_ORDER_EXCLUDE.has(t.id)), ...KIDS_ORDER]
+      : ORDER_THEMES.filter((t) => !t.rare || Math.random() < 0.34);
     return this.fresh(pool)
       .slice(0, this.settings.rounds)
       .map((theme) => ({ theme, q: theme.q, picked: pick(theme) }));

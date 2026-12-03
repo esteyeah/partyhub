@@ -2,8 +2,9 @@ import { CLOSEST_QUESTIONS, type ClosestQuestion } from '@content/closest';
 import type { ClosestExtra, ClosestPrompt } from '@shared/types';
 import { shuffle } from '../../utils/random';
 import { RoundGame, type ChoiceScore, type RoundSpec } from '../RoundGame';
+import { KIDS_CLOSEST, KIDS_CLOSEST_EXTRA } from '@content/kids';
 
-type Settings = { rounds: number; time: string };
+type Settings = { rounds: number; time: string; kids?: boolean };
 
 /**
  * Précision avant tout :
@@ -32,7 +33,7 @@ export class ClosestGame extends RoundGame<ClosestQuestion, ClosestPrompt, Close
   protected revealMs = 7000;
 
   protected prepare() {
-    return this.fresh(CLOSEST_QUESTIONS).slice(0, this.settings.rounds);
+    return this.fresh(this.settings.kids ? [...CLOSEST_QUESTIONS.filter((x) => KIDS_CLOSEST.has(x.q)), ...KIDS_CLOSEST_EXTRA] : CLOSEST_QUESTIONS).slice(0, this.settings.rounds);
   }
 
   protected buildRound(q: ClosestQuestion): RoundSpec<ClosestPrompt, ClosestExtra> {

@@ -4,8 +4,9 @@ import { fuzzyMatch } from '../../utils/fuzzy';
 import { shuffle } from '../../utils/random';
 import { speedPoints } from '../GameModule';
 import { RoundGame, type RoundSpec } from '../RoundGame';
+import { KIDS_WHO } from '@content/kids';
 
-type Settings = { rounds: number; time: string; category: string };
+type Settings = { rounds: number; time: string; category: string; kids?: boolean };
 
 const LABELS: Record<WhoCategory, string> = {
   perso: '⭐ Personnalité',
@@ -26,7 +27,8 @@ export class WhoAmIGame extends RoundGame<WhoItem, WhoPrompt, WhoExtra, Settings
 
   protected prepare() {
     const c = this.settings.category;
-    const pool = c === 'mix' ? WHO_ITEMS : c === 'hard' ? WHO_ITEMS.filter((w) => w.hard) : WHO_ITEMS.filter((w) => w.cat === c);
+    const all = this.settings.kids ? WHO_ITEMS.filter((w) => KIDS_WHO.has(w.name)) : WHO_ITEMS;
+    const pool = c === 'mix' || (this.settings.kids && c === 'hard') ? all : c === 'hard' ? all.filter((w) => w.hard) : all.filter((w) => w.cat === c);
     return this.fresh(pool).slice(0, this.settings.rounds);
   }
 

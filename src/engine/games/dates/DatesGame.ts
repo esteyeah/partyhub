@@ -2,8 +2,9 @@ import { DATE_EVENTS, type DateEvent } from '@content/dates';
 import type { DatesExtra, DatesPrompt } from '@shared/types';
 import { shuffle } from '../../utils/random';
 import { RoundGame, type ChoiceScore, type RoundSpec } from '../RoundGame';
+import { KIDS_DATES } from '@content/kids';
 
-type Settings = { rounds: number; time: string; cat: string };
+type Settings = { rounds: number; time: string; cat: string; kids?: boolean };
 
 /**
  * Plus tolérant que le blind test des années : ×0,9 par année d'écart
@@ -23,7 +24,8 @@ export class DatesGame extends RoundGame<DateEvent, DatesPrompt, DatesExtra, Set
 
   protected prepare() {
     const c = this.settings.cat;
-    const pool = c === 'mix' ? DATE_EVENTS : DATE_EVENTS.filter((e) => e.cat === c);
+    const all = this.settings.kids ? DATE_EVENTS.filter((e) => KIDS_DATES.has(e.text)) : DATE_EVENTS;
+    const pool = c === 'mix' ? all : all.filter((e) => e.cat === c);
     return this.fresh(pool).slice(0, this.settings.rounds);
   }
 

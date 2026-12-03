@@ -4,8 +4,9 @@ import { freshOrder, remember } from '../../utils/history';
 import { levenshtein, normalize, tolerance } from '../../utils/fuzzy';
 import { GameModule } from '../GameModule';
 import { ANECDOTES } from '@content/anecdotes';
+import { kidsLists } from '@content/kids';
 
-type Settings = { rounds: number; time: string; malus?: string };
+type Settings = { rounds: number; time: string; malus?: string; kids?: boolean };
 
 const INTRO_MS = 3000;
 const REVEAL_MS = 10000;
@@ -40,7 +41,7 @@ export class ListGame extends GameModule<Settings> {
   private gained: Record<string, number> = {};
 
   start() {
-    this.questions = this.preset ?? freshOrder('list', LIST_QUESTIONS, (q) => q.q).slice(0, this.settings.rounds);
+    this.questions = this.preset ?? freshOrder('list', kidsLists(!!this.settings.kids), (q) => q.q).slice(0, this.settings.rounds);
     this.next();
   }
 

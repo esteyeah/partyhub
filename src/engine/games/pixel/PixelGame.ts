@@ -5,8 +5,9 @@ import { sample, shuffle } from '../../utils/random';
 import { speedPoints } from '../GameModule';
 import { RoundGame, type RoundSpec } from '../RoundGame';
 import { resolveWikiImages } from './wikiImages';
+import { KIDS_PIXEL } from '@content/kids';
 
-type Settings = { rounds: number; time: string; category: string; mode: string };
+type Settings = { rounds: number; time: string; category: string; mode: string; kids?: boolean };
 type Item = PixelItem & { image: string };
 
 const CATEGORY_LABELS: Record<PixelCategory, string> = {
@@ -27,7 +28,8 @@ export class PixelGame extends RoundGame<Item, PixelPrompt, PixelExtra, Settings
 
   protected async prepare(): Promise<Item[]> {
     const cat = this.settings.category;
-    this.pool = cat === 'mix' ? PIXEL_ITEMS : PIXEL_ITEMS.filter((p) => p.cat === cat);
+    const all = this.settings.kids ? PIXEL_ITEMS.filter((p) => KIDS_PIXEL.has(p.name)) : PIXEL_ITEMS;
+    this.pool = cat === 'mix' ? all : all.filter((p) => p.cat === cat);
     // Un peu plus que nécessaire au cas où certaines images manquent
     const picked = this.fresh(this.pool).slice(0, this.settings.rounds + 6);
     const images = await resolveWikiImages(picked.map((p) => p.wiki));

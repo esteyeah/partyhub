@@ -5,6 +5,7 @@ import { fuzzyMatch, normalize } from '../../utils/fuzzy';
 import { shuffle } from '../../utils/random';
 import { speedPoints } from '../GameModule';
 import { RoundGame, type RoundSpec } from '../RoundGame';
+import { KIDS_QUIZ, KIDS_QUIZ_KEEP } from '@content/kids';
 
 const CATEGORY_LABELS: Record<QuizQuestion['category'], string> = {
   culture: '🌍 Culture G',
@@ -15,7 +16,7 @@ const CATEGORY_LABELS: Record<QuizQuestion['category'], string> = {
 /** Temps minimum pour une énigme (réponse libre au clavier) */
 const RIDDLE_MIN_MS = 30_000;
 
-type Settings = { rounds: number; time: string; category: string; mode?: string };
+type Settings = { rounds: number; time: string; category: string; mode?: string; kids?: boolean };
 
 /** Temps minimum en mode réponse libre (il faut le temps de taper) */
 const FREE_MIN_MS = 20_000;
@@ -31,7 +32,8 @@ export class QuizGame extends RoundGame<QuizQuestion, QuizPrompt, QuizExtra, Set
   protected async prepare() {
     // Questions intégrées + questions ajoutées depuis l'espace admin
     const all: QuizQuestion[] = [...QUIZ_QUESTIONS, ...(await loadCustomQuestions())];
-    const pool = this.settings.category === 'mix' ? all : all.filter((q) => q.category === this.settings.category);
+    const base = this.settings.kids ? [...all.filter((x) => KIDS_QUIZ_KEEP.has(x.question)), ...KIDS_QUIZ] : all;
+    const pool = this.settings.kids || this.settings.category === 'mix' ? base : base.filter((q) => q.category === this.settings.category);
     return this.fresh(pool).slice(0, this.settings.rounds);
   }
 

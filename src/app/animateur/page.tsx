@@ -9,6 +9,10 @@ import { PIXEL_ITEMS } from '@content/pixel';
 import { QUIZ_QUESTIONS } from '@content/quiz';
 import { WHO_ITEMS } from '@content/whoami';
 import { YEAR_TRACKS } from '@content/yeartracks';
+import { ORDER_THEMES } from '@content/order';
+import {
+  KIDS_CLOSEST, KIDS_CLOSEST_EXTRA, KIDS_DATES, KIDS_MOVIES, KIDS_ORDER, KIDS_ORDER_EXCLUDE, KIDS_PIXEL, KIDS_QUIZ, KIDS_QUIZ_KEEP, KIDS_WHO, kidsLists,
+} from '@content/kids';
 import { resolvePreview } from '@/engine/games/blindtest/itunes';
 import { resolveWikiImages } from '@/engine/games/pixel/wikiImages';
 import { Logo } from '@/components/Logo';
@@ -28,9 +32,12 @@ interface Card {
   note?: string;
   audio?: { artist: string; title: string };
   image?: string;
+  /** Liste affichée avec la réponse (classement, exemples de réponses) */
+  list?: string[];
+  numbered?: boolean;
 }
 
-type Mode = 'mix' | 'quiz' | 'closest' | 'dates' | 'whoami' | 'movietitle' | 'memes' | 'blindyear' | 'pixel';
+type Mode = 'mix' | 'quiz' | 'closest' | 'dates' | 'whoami' | 'movietitle' | 'memes' | 'blindyear' | 'pixel' | 'list' | 'order';
 
 const MODES: { id: Mode; emoji: string; name: string; hint: string }[] = [
   { id: 'mix', emoji: '🎲', name: 'Méli-mélo', hint: 'Un peu de tous les jeux, au hasard' },
@@ -42,6 +49,8 @@ const MODES: { id: Mode; emoji: string; name: string; hint: string }[] = [
   { id: 'memes', emoji: '💬', name: 'Complète la phrase', hint: 'Lis le début de la réplique' },
   { id: 'blindyear', emoji: '🎵', name: 'Blind test', hint: 'Fais écouter l’extrait : titre, artiste ou année' },
   { id: 'pixel', emoji: '🔍', name: 'Devine l’image', hint: 'Montre l’image floue, puis défloute' },
+  { id: 'list', emoji: '📝', name: 'Cite-en un max', hint: 'Chacun cite un max de réponses, tu valides' },
+  { id: 'order', emoji: '🔢', name: 'Classe 7', hint: 'Lis les 7 propositions, ils les classent' },
 ];
 
 function shuffle<T>(a: readonly T[]): T[] {
@@ -66,18 +75,18 @@ const THEMES: Partial<Record<Mode, { id: string; label: string }[]>> = {
   pixel: [{ id: 'all', label: 'Tout' }, { id: 'celeb', label: '⭐ Célébrités' }, { id: 'game', label: '🎮 Jeux vidéo' }, { id: 'film', label: '🎬 Films' }, { id: 'serie', label: '📺 Séries' }],
 };
 
-function buildDeck(mode: Mode, theme = 'all'): Card[] {
+function buildDeck(mode: Mode, theme = 'all', kids = false): Card[] {
   const all = theme === 'all';
   switch (mode) {
     case 'mix': {
       // Méli-mélo : on pioche dans chaque jeu à tour de rôle, dans le désordre
-      const decks = (['quiz', 'closest', 'dates', 'whoami', 'movietitle', 'memes', 'blindyear', 'pixel'] as Mode[]).map((m) => buildDeck(m));
+      const decks = (['quiz', 'closest', 'dates', 'whoami', 'movietitle', 'memes', 'blindyear', 'pixel', 'list', 'order'] as Mode[]).map((m) => buildDeck(m, 'all', kids));
       const out: Card[] = [];
       while (decks.some((d) => d.length)) for (const d of shuffle(decks)) if (d.length) out.push(d.shift()!);
       return out;
     }
     case 'quiz':
-      return shuffle(QUIZ_QUESTIONS.filter((q) => all || (theme === 'foot' ? q.theme === 'foot' : q.category === theme))).map((q) => ({
+      return shuffle((kids ? [...QUIZ_QUESTIONS.filter((q) => KIDS_QUIZ_KEEP.has(q.question)), ...KIDS_QUIZ] : QUIZ_QUESTIONS).filter((q) => all || (theme === 'foot' ? q.theme === 'foot' : q.category === theme))).map((q) => ({
         label: q.category === 'enigme' ? '🧩 Énigme' : '🧠 Quiz',
         question: q.question,
         choices: q.category === 'enigme' ? undefined : q.choices,
@@ -85,20 +94,20 @@ function buildDeck(mode: Mode, theme = 'all'): Card[] {
         note: q.explanation,
       }));
     case 'closest':
-      return shuffle(CLOSEST_QUESTIONS).map((q) => ({ label: '🎯 Au plus proche', question: q.q, answer: fmt(q.answer) + (q.unit ? ` ${q.unit}` : '') }));
+      return shuffle(kids ? [...CLOSEST_QUESTIONS.filter((q) => KIDS_CLOSEST.has(q.q)), ...KIDS_CLOSEST_EXTRA] : CLOSEST_QUESTIONS).map((q) => ({ label: '🎯 Au plus proche', question: q.q, answer: fmt(q.answer) + (q.unit ? ` ${q.unit}` : '') }));
     case 'dates':
-      return shuffle(DATE_EVENTS.filter((e) => all || e.cat === theme)).map((e) => ({ label: e.cat === 'histoire' ? '🏛️ Histoire' : '🎭 Culture', question: `${e.text} : en quelle année ?`, answer: String(e.year) }));
+      return shuffle(DATE_EVENTS.filter((e) => (!kids || KIDS_DATES.has(e.text)) && (all || e.cat === theme))).map((e) => ({ label: e.cat === 'histoire' ? '🏛️ Histoire' : '🎭 Culture', question: `${e.text} : en quelle année ?`, answer: String(e.year) }));
     case 'whoami':
-      return shuffle(WHO_ITEMS.filter((w) => all || (theme === 'hard' ? w.hard : w.cat === theme))).map((w) => ({ label: '🕵️ Qui suis-je ?', question: 'Qui suis-je ?', clues: w.clues, answer: w.name }));
+      return shuffle(WHO_ITEMS.filter((w) => (!kids || KIDS_WHO.has(w.name)) && (all || (theme === 'hard' ? w.hard : w.cat === theme)))).map((w) => ({ label: '🕵️ Qui suis-je ?', question: 'Qui suis-je ?', clues: w.clues, answer: w.name }));
     case 'movietitle':
-      return shuffle(MOVIE_TITLES.filter((m) => all || m.lang === theme)).map((m) => ({
+      return shuffle(MOVIE_TITLES.filter((m) => (!kids || KIDS_MOVIES.has(m.answer)) && (all || m.lang === theme))).map((m) => ({
         label: m.lang === 'qc' ? '🇨🇦 Titre québécois' : m.lang === 'es' ? '🇪🇸 Titre espagnol' : '🇬🇧 Titre original',
         question: `« ${m.foreign} »`,
         answer: m.answer,
         note: `Sorti en ${m.year}`,
       }));
     case 'memes':
-      return shuffle(MEMES.filter((m) => all || (theme === 'sequels' ? m.kind === 'sequel' : m.kind !== 'sequel'))).map((m) => ({
+      return shuffle(MEMES.filter((m) => (!kids || m.kind === 'sequel') && (all || (theme === 'sequels' ? m.kind === 'sequel' : m.kind !== 'sequel')))).map((m) => ({
         label: m.kind === 'sequel' ? '🎞️ Quelle est la suite ?' : '💬 Complète la phrase',
         question: m.text,
         choices: m.choices,
@@ -116,7 +125,32 @@ function buildDeck(mode: Mode, theme = 'all'): Card[] {
         audio: { artist: t.artist, title: t.title },
       }));
     case 'pixel':
-      return shuffle(PIXEL_ITEMS.filter((p) => all || p.cat === theme)).map((p) => ({ label: '🔍 Devine l’image', question: 'Qui ou qu’est-ce que c’est ?', answer: p.name, image: `wiki:${p.wiki}` }));
+      return shuffle(PIXEL_ITEMS.filter((p) => (!kids || KIDS_PIXEL.has(p.name)) && (all || p.cat === theme))).map((p) => ({ label: '🔍 Devine l’image', question: 'Qui ou qu’est-ce que c’est ?', answer: p.name, image: `wiki:${p.wiki}` }));
+    case 'list':
+      return shuffle(kidsLists(kids)).map((q) => ({
+        label: '📝 Cite-en un max',
+        question: q.q,
+        answer: `${q.answers.length} réponses connues — exemples :`,
+        list: shuffle(q.answers.map((a) => a.split('|')[0])),
+      }));
+    case 'order':
+      return shuffle(kids ? [...ORDER_THEMES.filter((t) => !t.rare && !KIDS_ORDER_EXCLUDE.has(t.id)), ...KIDS_ORDER] : ORDER_THEMES).map((t) => {
+        // 7 propositions aux valeurs toutes différentes
+        const seen = new Set<string | number>();
+        const items = shuffle(t.items).filter((x) => (seen.has(x.value) ? false : (seen.add(x.value), true))).slice(0, 7);
+        const sorted = [...items].sort((a, b) => {
+          const c = typeof a.value === 'number' && typeof b.value === 'number' ? a.value - b.value : String(a.value).localeCompare(String(b.value), 'fr');
+          return t.dir === 'asc' ? c : -c;
+        });
+        return {
+          label: '🔢 Classe 7',
+          question: t.q,
+          choices: items.map((x) => x.label),
+          answer: `${t.top} → ${t.bottom}`,
+          list: sorted.map((x) => (x.show ? `${x.label} (${x.show})` : x.label)),
+          numbered: true,
+        };
+      });
   }
 }
 
@@ -129,13 +163,14 @@ export default function AnimateurPage() {
   const [clue, setClue] = useState(1);
   const [players, setPlayers] = useState<{ name: string; score: number }[]>([]);
   const [newName, setNewName] = useState('');
+  const [kids, setKids] = useState(false);
 
   const card = deck[i];
 
   const start = (m: Mode, t = 'all') => {
     setMode(m);
     setTheme(t);
-    setDeck(buildDeck(m, t));
+    setDeck(buildDeck(m, t, kids));
     setI(0);
     setShown(false);
     setClue(1);
@@ -165,6 +200,16 @@ export default function AnimateurPage() {
               Un seul téléphone : tu poses les questions à voix haute aux autres, tu vois la réponse, pas de chrono. Les autres ne touchent pas l’écran !
             </p>
           </div>
+          <button
+            onClick={() => setKids((k) => !k)}
+            className={`flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left font-bold transition ${kids ? 'bg-emerald-500/20 ring-1 ring-emerald-400/50' : 'bg-white/[0.05]'}`}
+          >
+            <span>
+              👶 Mode −14 ans
+              <span className="block text-xs font-normal text-zinc-400">Questions et références adaptées aux enfants</span>
+            </span>
+            <span className={`rounded-full px-3 py-1 text-xs ${kids ? 'bg-emerald-500 text-black' : 'bg-white/10 text-zinc-400'}`}>{kids ? 'Activé' : 'Désactivé'}</span>
+          </button>
           <div className="grid grid-cols-2 gap-3">
             {MODES.map((m) => (
               <button key={m.id} onClick={() => start(m.id)} className="panel p-4 text-left transition hover:-translate-y-0.5 hover:bg-white/[0.06]">
@@ -199,7 +244,7 @@ export default function AnimateurPage() {
           </div>
 
           <div className="panel space-y-4 p-5">
-            {card.image && <PixelImage key={card.image} wiki={card.image.slice(5)} sharp={shown} />}
+            {card.image && <PixelImage key={card.image} wiki={card.image.slice(5)} sharp={shown} onMissing={() => setDeck((d) => d.filter((c) => c !== card))} />}
             {card.audio && <Audio key={card.answer} {...card.audio} />}
             <h2 className="text-2xl font-black leading-snug">{card.question}</h2>
             {card.clues && (
@@ -233,6 +278,22 @@ export default function AnimateurPage() {
             <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">{shown ? 'Réponse (touchée pour cacher)' : 'Réponse pour toi (touche pour l’afficher en grand)'}</div>
             <div className={`mt-1 font-black ${shown ? 'text-2xl text-emerald-200' : 'text-base text-zinc-300'}`}>{card.answer}</div>
             {card.note && <div className="text-sm text-zinc-400">{card.note}</div>}
+            {card.list && (
+              <div className={`mt-2 ${card.numbered ? 'space-y-1' : 'flex flex-wrap gap-1.5'}`}>
+                {card.list.map((x, k) =>
+                  card.numbered ? (
+                    <div key={k} className="text-sm text-zinc-200">
+                      <span className="mr-2 font-mono font-black text-amber-300">{k + 1}.</span>
+                      {x}
+                    </div>
+                  ) : (
+                    <span key={k} className="rounded-full bg-white/[0.06] px-2 py-0.5 text-xs text-zinc-300">
+                      {x}
+                    </span>
+                  ),
+                )}
+              </div>
+            )}
           </button>
 
           <div className="flex gap-3">
@@ -317,22 +378,27 @@ function Audio({ artist, title }: { artist: string; title: string }) {
   return <audio src={src} controls autoPlay className="w-full" />;
 }
 
-function PixelImage({ wiki, sharp }: { wiki: string; sharp: boolean }) {
+function PixelImage({ wiki, sharp, onMissing }: { wiki: string; sharp: boolean; onMissing: () => void }) {
   const [src, setSrc] = useState<string | null | undefined>(undefined);
   const [step, setStep] = useState(0);
   useEffect(() => {
     resolveWikiImages([wiki]).then((m) => setSrc(m.get(wiki) ?? null));
   }, [wiki]);
+  useEffect(() => {
+    // Image indisponible : la carte est retirée automatiquement
+    if (src === null) onMissing();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src]);
   const level = sharp ? 4 : step;
   const blur = [26, 16, 9, 4, 0][level];
   const scale = [3.4, 2.5, 1.8, 1.3, 1][level];
   if (src === undefined) return <p className="text-sm text-zinc-500">Chargement de l’image…</p>;
-  if (src === null) return <p className="text-sm text-rose-300">Image introuvable, passe à la suivante.</p>;
+  if (src === null) return <p className="text-sm text-zinc-500">Image indisponible, on passe à la suivante…</p>;
   return (
     <div className="space-y-2">
       <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-2xl bg-black">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt="" className="h-full w-full object-contain transition-all duration-500" style={{ filter: `blur(${blur}px)`, transform: `scale(${scale})` }} />
+        <img src={src} alt="" onError={() => setSrc(null)} className="h-full w-full object-contain transition-all duration-500" style={{ filter: `blur(${blur}px)`, transform: `scale(${scale})` }} />
       </div>
       {!sharp && step < 4 && (
         <button onClick={() => setStep((s) => s + 1)} className="w-full rounded-xl bg-teal-500/20 py-2 font-bold text-teal-200">

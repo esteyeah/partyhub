@@ -7,10 +7,11 @@ import { shuffle } from '../../utils/random';
 import { speedPoints } from '../GameModule';
 import { RoundGame, type RoundSpec } from '../RoundGame';
 
+
 /** Marge pour le chargement du lecteur YouTube */
 const LOAD_BUFFER_S = 20;
 
-type Settings = { rounds: number; time: string; source: string; mode?: string };
+type Settings = { rounds: number; time: string; source: string; mode?: string; kids?: boolean };
 type Item = VideoQuestion | MemeQuestion;
 const isMeme = (x: Item): x is MemeQuestion => 'text' in x;
 
@@ -18,13 +19,14 @@ export class VideoGame extends RoundGame<Item, VideoPrompt, VideoExtra, Settings
   readonly gameId = 'video' as const;
 
   protected async prepare() {
-    const videos: Item[] = this.settings.source === 'memes' ? [] : [...VIDEO_QUESTIONS, ...(await loadCustomVideoQuestions())];
+    const videos: Item[] = this.settings.source === 'memes' || this.settings.kids ? [] : [...VIDEO_QUESTIONS, ...(await loadCustomVideoQuestions())];
     const memes: Item[] =
-      this.settings.source === 'videos' ? []
+      this.settings.kids ? MEMES.filter((m) => m.kind === 'sequel')
+      : this.settings.source === 'videos' ? []
       : this.settings.source === 'sequels' ? MEMES.filter((m) => m.kind === 'sequel')
       : this.settings.source === 'quotes' ? MEMES.filter((m) => m.kind !== 'sequel')
       : MEMES;
-    if (this.settings.source !== 'mix') return this.fresh([...videos, ...memes]).slice(0, this.settings.rounds);
+    if (this.settings.kids || this.settings.source !== 'mix') return this.fresh([...videos, ...memes]).slice(0, this.settings.rounds);
     // Mélange : autant de vidéos que de mèmes (si possible), puis on alterne
     const half = Math.ceil(this.settings.rounds / 2);
     const v = shuffle(videos).slice(0, Math.max(half, this.settings.rounds - memes.length));
