@@ -4,7 +4,7 @@
  * les "vues" (snapshots) qu'il reçoit et envoyer des actions.
  */
 
-export type GameId = 'quiz' | 'blindtest' | 'video' | 'rank' | 'pixel' | 'whoami' | 'movietitle' | 'blindyear' | 'dates' | 'mix' | 'auction' | 'closest' | 'eleven' | 'order' | 'list';
+export type GameId = 'quiz' | 'blindtest' | 'video' | 'rank' | 'pixel' | 'whoami' | 'movietitle' | 'blindyear' | 'dates' | 'mix' | 'auction' | 'closest' | 'eleven' | 'order' | 'list' | 'geo' | 'emoji' | 'truefalse' | 'word';
 
 export type SettingValue = string | number | boolean;
 export type GameSettings = Record<string, SettingValue>;
@@ -204,6 +204,21 @@ export interface WhoPrompt {
   clueMs: number;
 }
 export type WhoExtra = Record<string, never>;
+
+/** Jeux « simples » : Où c'est ?, Emojis, Vrai ou faux, Mot mystère */
+export interface SimplePrompt {
+  label: string;
+  question: string;
+  emoji?: string;
+  statement?: string;
+  image?: string;
+  /** Mot mystère : lettres du mot, ordre de dévoilement, intervalle entre deux lettres */
+  word?: { letters: string[]; order: number[]; stepMs: number };
+}
+export interface SimpleExtra {
+  note?: string;
+  image?: string;
+}
 
 export interface MovieTitlePrompt {
   foreign: string;

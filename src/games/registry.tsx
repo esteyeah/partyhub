@@ -15,6 +15,7 @@ import type { GameViewComponent } from './types';
 import { VideoView } from './video/VideoView';
 import { OrderView } from './order/OrderView';
 import { ListView } from './list/ListView';
+import { EmojiView, GeoView, TrueFalseView, WordView } from './simple/SimpleView';
 
 /**
  * Registre des vues client : gameId -> composant React.
@@ -36,4 +37,8 @@ export const GAME_VIEWS: Record<GameId, GameViewComponent> = {
   eleven: ElevenView,
   order: OrderView as never,
   list: ListView,
+  geo: GeoView as never,
+  emoji: EmojiView as never,
+  truefalse: TrueFalseView as never,
+  word: WordView as never,
 };

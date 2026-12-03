@@ -10,6 +10,10 @@ import { QUIZ_QUESTIONS } from '@content/quiz';
 import { WHO_ITEMS } from '@content/whoami';
 import { YEAR_TRACKS } from '@content/yeartracks';
 import { ORDER_THEMES } from '@content/order';
+import { EMOJI_CATEGORY_LABELS, EMOJI_ITEMS } from '@content/emoji';
+import { GEO_ITEMS } from '@content/geo';
+import { TRUEFALSE_ITEMS } from '@content/truefalse';
+import { WORD_ITEMS } from '@content/words';
 import {
   KIDS_CLOSEST, KIDS_CLOSEST_EXTRA, KIDS_DATES, KIDS_MOVIES, KIDS_ORDER, KIDS_ORDER_EXCLUDE, KIDS_PIXEL, KIDS_QUIZ, KIDS_QUIZ_KEEP, KIDS_WHO, kidsLists,
 } from '@content/kids';
@@ -35,9 +39,13 @@ interface Card {
   /** Liste affichée avec la réponse (classement, exemples de réponses) */
   list?: string[];
   numbered?: boolean;
+  /** Photo affichée nette (Où c'est ?) */
+  clear?: boolean;
+  /** Mot mystère : lettres et ordre de dévoilement */
+  word?: { letters: string[]; order: number[] };
 }
 
-type Mode = 'mix' | 'quiz' | 'closest' | 'dates' | 'whoami' | 'movietitle' | 'memes' | 'blindyear' | 'pixel' | 'list' | 'order';
+type Mode = 'mix' | 'quiz' | 'closest' | 'dates' | 'whoami' | 'movietitle' | 'memes' | 'blindyear' | 'pixel' | 'list' | 'order' | 'geo' | 'emoji' | 'truefalse' | 'word';
 
 const MODES: { id: Mode; emoji: string; name: string; hint: string }[] = [
   { id: 'mix', emoji: '🎲', name: 'Méli-mélo', hint: 'Un peu de tous les jeux, au hasard' },
@@ -49,6 +57,10 @@ const MODES: { id: Mode; emoji: string; name: string; hint: string }[] = [
   { id: 'memes', emoji: '💬', name: 'Complète la phrase', hint: 'Lis le début de la réplique' },
   { id: 'blindyear', emoji: '🎵', name: 'Blind test', hint: 'Fais écouter l’extrait : titre, artiste ou année' },
   { id: 'pixel', emoji: '🔍', name: 'Devine l’image', hint: 'Montre l’image floue, puis défloute' },
+  { id: 'geo', emoji: '🗺️', name: 'Où c’est ?', hint: 'Montre la photo : dans quel pays ?' },
+  { id: 'emoji', emoji: '😀', name: 'Emojis', hint: 'Montre les emojis, ils devinent' },
+  { id: 'truefalse', emoji: '✅', name: 'Vrai ou faux', hint: 'Lis l’affirmation, chacun vote' },
+  { id: 'word', emoji: '🔤', name: 'Mot mystère', hint: 'Dévoile les lettres une à une' },
   { id: 'list', emoji: '📝', name: 'Cite-en un max', hint: 'Chacun cite un max de réponses, tu valides' },
   { id: 'order', emoji: '🔢', name: 'Classe 7', hint: 'Lis les 7 propositions, ils les classent' },
 ];
@@ -70,6 +82,7 @@ const THEMES: Partial<Record<Mode, { id: string; label: string }[]>> = {
   dates: [{ id: 'all', label: 'Tout' }, { id: 'histoire', label: '🏛️ Histoire' }, { id: 'culture', label: '🎭 Culture' }],
   whoami: [{ id: 'all', label: 'Tout' }, { id: 'perso', label: '⭐ Personnalités' }, { id: 'fiction', label: '🦸 Fiction' }, { id: 'oeuvre', label: '🎨 Œuvres' }, { id: 'hard', label: '🔥 Difficile' }],
   movietitle: [{ id: 'all', label: 'Tout' }, { id: 'qc', label: '🇨🇦 Québécois' }, { id: 'en', label: '🇬🇧 Titres originaux' }, { id: 'es', label: '🇪🇸 Espagnol' }],
+  emoji: [{ id: 'all', label: 'Tout' }, ...Object.entries(EMOJI_CATEGORY_LABELS).map(([id, label]) => ({ id, label }))],
   memes: [{ id: 'all', label: 'Tout' }, { id: 'quotes', label: '💬 Répliques' }, { id: 'sequels', label: '🎞️ Suites de films' }],
   blindyear: [{ id: 'all', label: 'Tout' }, { id: 'fr', label: '🇫🇷 Francophone' }, { id: 'inter', label: '🌎 International' }, { id: 'old', label: '📼 Avant 2000' }, { id: 'new', label: '📱 Depuis 2000' }],
   pixel: [{ id: 'all', label: 'Tout' }, { id: 'celeb', label: '⭐ Célébrités' }, { id: 'game', label: '🎮 Jeux vidéo' }, { id: 'film', label: '🎬 Films' }, { id: 'serie', label: '📺 Séries' }],
@@ -80,7 +93,7 @@ function buildDeck(mode: Mode, theme = 'all', kids = false): Card[] {
   switch (mode) {
     case 'mix': {
       // Méli-mélo : on pioche dans chaque jeu à tour de rôle, dans le désordre
-      const decks = (['quiz', 'closest', 'dates', 'whoami', 'movietitle', 'memes', 'blindyear', 'pixel', 'list', 'order'] as Mode[]).map((m) => buildDeck(m, 'all', kids));
+      const decks = (['quiz', 'closest', 'dates', 'whoami', 'movietitle', 'memes', 'blindyear', 'pixel', 'list', 'order', 'geo', 'emoji', 'truefalse', 'word'] as Mode[]).map((m) => buildDeck(m, 'all', kids));
       const out: Card[] = [];
       while (decks.some((d) => d.length)) for (const d of shuffle(decks)) if (d.length) out.push(d.shift()!);
       return out;
@@ -126,6 +139,35 @@ function buildDeck(mode: Mode, theme = 'all', kids = false): Card[] {
       }));
     case 'pixel':
       return shuffle(PIXEL_ITEMS.filter((p) => (!kids || KIDS_PIXEL.has(p.name)) && (all || p.cat === theme))).map((p) => ({ label: '🔍 Devine l’image', question: 'Qui ou qu’est-ce que c’est ?', answer: p.name, image: `wiki:${p.wiki}` }));
+    case 'geo':
+      return shuffle(GEO_ITEMS.filter((g) => !kids || g.kids)).map((g) => ({
+        label: '🗺️ Où c’est ?',
+        question: 'Dans quel pays se trouve ce lieu ?',
+        answer: g.country,
+        note: g.city ? `${g.place} — ${g.city}` : g.place,
+        image: `wiki:${g.wiki}`,
+        clear: true,
+      }));
+    case 'emoji':
+      return shuffle(EMOJI_ITEMS.filter((e) => (!kids || e.kids) && (all || e.cat === theme))).map((e) => ({
+        label: `😀 ${EMOJI_CATEGORY_LABELS[e.cat]}`,
+        question: e.e,
+        answer: e.answer,
+      }));
+    case 'truefalse':
+      return shuffle(TRUEFALSE_ITEMS.filter((t) => !kids || t.kids)).map((t) => ({
+        label: '✅ Vrai ou faux ?',
+        question: t.s,
+        choices: ['✅ Vrai', '❌ Faux'],
+        answer: t.v ? '✅ Vrai' : '❌ Faux',
+        note: t.why,
+      }));
+    case 'word':
+      return shuffle(WORD_ITEMS.filter((w) => !kids || w.kids)).map((w) => {
+        const letters = [...w.w.toUpperCase()];
+        const order = shuffle(letters.map((c, i) => (/\p{L}|\p{N}/u.test(c) ? i : -1)).filter((i) => i >= 0));
+        return { label: `🔤 ${w.hint}`, question: 'Trouve le mot mystère !', answer: w.w, word: { letters, order } };
+      });
     case 'list':
       return shuffle(kidsLists(kids)).map((q) => ({
         label: '📝 Cite-en un max',
@@ -244,9 +286,29 @@ export default function AnimateurPage() {
           </div>
 
           <div className="panel space-y-4 p-5">
-            {card.image && <PixelImage key={card.image} wiki={card.image.slice(5)} sharp={shown} onMissing={() => setDeck((d) => d.filter((c) => c !== card))} />}
+            {card.image && <PixelImage key={card.image} wiki={card.image.slice(5)} sharp={shown || !!card.clear} onMissing={() => setDeck((d) => d.filter((c) => c !== card))} />}
             {card.audio && <Audio key={card.answer} {...card.audio} />}
-            <h2 className="text-2xl font-black leading-snug">{card.question}</h2>
+            <h2 className={`font-black leading-snug ${card.label.startsWith('😀') ? 'text-center text-6xl tracking-widest' : 'text-2xl'}`}>{card.question}</h2>
+            {card.word && (
+              <>
+                <div className="flex flex-wrap justify-center gap-1.5">
+                  {card.word.letters.map((c, k) => {
+                    if (!/\p{L}|\p{N}/u.test(c)) return <span key={k} className="w-3 text-center text-2xl font-black text-zinc-500">{c === ' ' ? '' : c}</span>;
+                    const visible = shown || card.word!.order.slice(0, clue - 1).includes(k);
+                    return (
+                      <span key={k} className={`flex h-11 w-9 items-center justify-center rounded-lg text-2xl font-black ${visible ? 'bg-amber-400/25 text-amber-100' : 'bg-white/[0.07] text-zinc-600'}`}>
+                        {visible ? c : '_'}
+                      </span>
+                    );
+                  })}
+                </div>
+                {!shown && clue - 1 < card.word.order.length && (
+                  <button onClick={() => setClue((c) => c + 1)} className="w-full rounded-xl bg-amber-500/20 py-2 font-bold text-amber-200">
+                    Dévoiler une lettre ({clue - 1}/{card.word.order.length})
+                  </button>
+                )}
+              </>
+            )}
             {card.clues && (
               <ol className="space-y-2">
                 {card.clues.slice(0, shown ? card.clues.length : clue).map((c, k) => (

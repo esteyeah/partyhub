@@ -17,6 +17,7 @@ import { RankGame } from './rank/RankGame';
 import { VideoGame } from './video/VideoGame';
 import { OrderGame } from './order/OrderGame';
 import { ListGame } from './list/ListGame';
+import { EmojiGame, GeoGame, TrueFalseGame, WordGame } from './simple/SimpleGames';
 
 /**
  * Registre des mini-jeux côté serveur.
@@ -54,6 +55,10 @@ export const GAME_REGISTRY: Record<GameId, GameDefinition> = {
   closest: { create: (ctx, s) => new ClosestGame(ctx, s as never), availability: always },
   list: { create: (ctx, s) => new ListGame(ctx, s as never), availability: always },
   order: { create: (ctx, s) => new OrderGame(ctx, s as never), availability: always },
+  geo: { create: (ctx, s) => new GeoGame(ctx, s as never), availability: always },
+  emoji: { create: (ctx, s) => new EmojiGame(ctx, s as never), availability: always },
+  truefalse: { create: (ctx, s) => new TrueFalseGame(ctx, s as never), availability: always },
+  word: { create: (ctx, s) => new WordGame(ctx, s as never), availability: always },
   eleven: { create: (ctx, s) => new ElevenGame(ctx, s as never), availability: always },
 };
 

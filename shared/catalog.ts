@@ -285,6 +285,82 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
       { key: 'time', label: 'Temps / date', type: 'select', options: timeOptions([15, 20, 30]), default: '20' },
     ],
   },
+  geo: {
+    id: 'geo',
+    name: 'Où c’est ?',
+    emoji: '🗺️',
+    tagline: 'Trouve le pays de ce lieu célèbre',
+    description:
+      'Une photo d’un monument ou d’un paysage célèbre : dans quel pays est-ce ? QCM ou réponse libre.',
+    gradient: 'from-emerald-500 to-teal-600',
+    settings: [
+      {
+        key: 'mode',
+        label: 'Réponses',
+        type: 'select',
+        options: [
+          { value: 'qcm', label: '🔘 QCM (4 choix)' },
+          { value: 'libre', label: '⌨️ Réponse libre' },
+        ],
+        default: 'qcm',
+      },
+      { key: 'rounds', label: 'Lieux', type: 'number', min: 3, max: 25, default: 10 },
+      { key: 'kids', label: '👶 Mode −14 ans', type: 'boolean', default: false },
+      { key: 'time', label: 'Temps / lieu', type: 'select', options: timeOptions([10, 15, 20, 30]), default: '15' },
+    ],
+  },
+  emoji: {
+    id: 'emoji',
+    name: 'Devine avec des emojis',
+    emoji: '😀',
+    tagline: 'Un film, une chanson ou une expression en emojis',
+    description:
+      'Des emojis cachent un film, un dessin animé, une série, une chanson, un jeu vidéo ou une expression : à toi de deviner ! QCM ou réponse libre.',
+    gradient: 'from-yellow-400 to-orange-500',
+    settings: [
+      {
+        key: 'mode',
+        label: 'Réponses',
+        type: 'select',
+        options: [
+          { value: 'qcm', label: '🔘 QCM (4 choix)' },
+          { value: 'libre', label: '⌨️ Réponse libre' },
+        ],
+        default: 'qcm',
+      },
+      { key: 'rounds', label: 'Énigmes', type: 'number', min: 3, max: 25, default: 10 },
+      { key: 'kids', label: '👶 Mode −14 ans', type: 'boolean', default: false },
+      { key: 'time', label: 'Temps / énigme', type: 'select', options: timeOptions([15, 20, 30]), default: '20' },
+    ],
+  },
+  truefalse: {
+    id: 'truefalse',
+    name: 'Vrai ou faux',
+    emoji: '✅',
+    tagline: 'Des affirmations étonnantes : vrai ou faux ?',
+    description:
+      'Une affirmation surprenante sur les animaux, la science, l’histoire ou la culture : vrai ou faux ? L’explication s’affiche à la réponse.',
+    gradient: 'from-lime-500 to-green-600',
+    settings: [
+      { key: 'rounds', label: 'Affirmations', type: 'number', min: 3, max: 30, default: 12 },
+      { key: 'kids', label: '👶 Mode −14 ans', type: 'boolean', default: false },
+      { key: 'time', label: 'Temps / affirmation', type: 'select', options: timeOptions([8, 10, 15]), default: '10' },
+    ],
+  },
+  word: {
+    id: 'word',
+    name: 'Le mot mystère',
+    emoji: '🔤',
+    tagline: 'Les lettres apparaissent une à une',
+    description:
+      'Un thème et un mot caché : ses lettres se dévoilent petit à petit. Le premier à trouver le mot marque le plus de points.',
+    gradient: 'from-amber-500 to-orange-600',
+    settings: [
+      { key: 'rounds', label: 'Mots', type: 'number', min: 3, max: 25, default: 10 },
+      { key: 'kids', label: '👶 Mode −14 ans', type: 'boolean', default: false },
+      { key: 'time', label: 'Temps / mot', type: 'select', options: timeOptions([30, 40, 60]), default: '40' },
+    ],
+  },
   mix: {
     id: 'mix',
     name: 'Méli-mélo',
@@ -317,6 +393,10 @@ export const GAME_CATALOG: Record<GameId, GameMeta> = {
       { key: 'g_dates', label: '🏛️ Devine la date', type: 'boolean', default: true },
       { key: 'g_closest', label: '🎯 Au plus proche', type: 'boolean', default: true },
       { key: 'g_order', label: '🔢 Classe 7', type: 'boolean', default: true },
+      { key: 'g_geo', label: '🗺️ Où c’est ?', type: 'boolean', default: true },
+      { key: 'g_emoji', label: '😀 Emojis', type: 'boolean', default: true },
+      { key: 'g_truefalse', label: '✅ Vrai ou faux', type: 'boolean', default: true },
+      { key: 'g_word', label: '🔤 Mot mystère', type: 'boolean', default: true },
       { key: 'g_list', label: '📝 Cite-en un max', type: 'boolean', default: true },
       {
         key: 'list_malus',

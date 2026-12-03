@@ -1,0 +1,113 @@
+/**
+ * « Vrai ou faux » : une affirmation, on vote vrai ou faux, puis l'explication s'affiche.
+ * `kids` : adapté au mode −14 ans.
+ */
+export interface TrueFalseItem {
+  s: string;
+  v: boolean;
+  why: string;
+  kids?: boolean;
+}
+
+const K = (s: string, v: boolean, why: string): TrueFalseItem => ({ s, v, why, kids: true });
+const A = (s: string, v: boolean, why: string): TrueFalseItem => ({ s, v, why });
+
+export const TRUEFALSE_ITEMS: TrueFalseItem[] = [
+  // Animaux
+  K('Une pieuvre a trois cœurs.', true, 'Deux cœurs pompent le sang vers les branchies, le troisième vers le reste du corps.'),
+  K('Les autruches cachent leur tête dans le sable quand elles ont peur.', false, 'C’est une légende : elles se couchent au sol ou s’enfuient en courant (jusqu’à 70 km/h).'),
+  K('Le cœur d’une baleine bleue est aussi gros qu’une petite voiture.', true, 'Il pèse environ 180 kg, et un enfant pourrait presque ramper dans ses artères.'),
+  K('Les vaches ont quatre estomacs.', false, 'Elles ont un seul estomac… mais divisé en quatre poches (panse, bonnet, feuillet, caillette).'),
+  K('Un escargot peut dormir jusqu’à trois ans.', true, 'Quand il fait trop sec, il se scelle dans sa coquille et peut hiberner très longtemps.'),
+  K('Les poissons rouges ont une mémoire de 3 secondes.', false, 'Faux ! Des expériences montrent qu’ils se souviennent de choses pendant plusieurs mois.'),
+  K('Le flamant rose naît rose.', false, 'Il naît gris-blanc : il devient rose grâce aux crevettes et aux algues qu’il mange.'),
+  K('Les chats passent environ deux tiers de leur vie à dormir.', true, 'Un chat dort entre 12 et 16 heures par jour.'),
+  K('Les dauphins dorment avec un œil ouvert.', true, 'Une moitié de leur cerveau dort pendant que l’autre reste éveillée pour respirer et surveiller.'),
+  K('L’éléphant est le seul animal qui ne peut pas sauter.', false, 'Il ne peut pas sauter… mais il n’est pas le seul : le paresseux, l’hippopotame et le rhinocéros non plus !'),
+  K('Les koalas mangent presque uniquement des feuilles d’eucalyptus.', true, 'Et ils dorment jusqu’à 20 heures par jour pour digérer ces feuilles très pauvres en énergie.'),
+  K('Les chauves-souris sont aveugles.', false, 'Elles voient, mais elles utilisent surtout l’écholocation (des cris dont elles écoutent l’écho) la nuit.'),
+  K('Un crocodile ne peut pas tirer la langue.', true, 'Sa langue est attachée au plancher de sa bouche.'),
+  K('Les abeilles dansent pour indiquer où trouver des fleurs.', true, 'La « danse frétillante » indique la direction et la distance des fleurs aux autres abeilles.'),
+  K('Les girafes ont plus d’os dans le cou que les humains.', false, 'Elles en ont 7, comme nous ! Chaque os est simplement beaucoup plus long.'),
+  K('Les pingouins vivent au pôle Nord et les manchots au pôle Sud.', true, 'Les manchots vivent dans l’hémisphère Sud ; les pingouins (qui volent) dans l’hémisphère Nord.'),
+  K('Le requin est un mammifère.', false, 'C’est un poisson. Par contre, la baleine et le dauphin sont des mammifères.'),
+  K('Une fourmi peut porter 50 fois son poids.', true, 'Pour un humain, ce serait comme soulever une voiture !'),
+  K('Les zèbres sont blancs à rayures noires.', false, 'Leur peau est noire : ils sont plutôt noirs à rayures blanches.'),
+  K('Le paresseux peut mettre un mois à digérer un repas.', true, 'Sa digestion est extrêmement lente, comme le reste de sa vie.'),
+  // Corps humain & sciences
+  K('Le cœur humain bat environ 100 000 fois par jour.', true, 'Environ 70 battements par minute, toute la journée.'),
+  K('On n’utilise que 10 % de notre cerveau.', false, 'C’est un mythe : on utilise toutes les zones de notre cerveau, pas en même temps mais tout au long de la journée.'),
+  K('Les bébés ont plus d’os que les adultes.', true, 'Environ 300 à la naissance, puis certains se soudent pour arriver à 206 chez l’adulte.'),
+  K('On ne peut pas éternuer les yeux ouverts.', false, 'C’est très difficile car c’est un réflexe… mais c’est possible.'),
+  K('Le soleil est une étoile.', true, 'C’est l’étoile la plus proche de nous.'),
+  K('La Lune produit sa propre lumière.', false, 'Elle renvoie simplement la lumière du Soleil.'),
+  K('Il y a plus d’étoiles dans l’univers que de grains de sable sur toutes les plages de la Terre.', true, 'Les scientifiques estiment qu’il y a bien plus d’étoiles que de grains de sable.'),
+  K('L’eau bout à 100 °C au sommet de l’Everest.', false, 'Là-haut, l’air est moins dense : l’eau bout vers 70 °C.'),
+  K('La foudre ne tombe jamais deux fois au même endroit.', false, 'Elle tombe souvent au même endroit : l’Empire State Building est touché plus de 20 fois par an.'),
+  K('Saturne pourrait flotter dans une baignoire géante.', true, 'Elle est moins dense que l’eau… mais il faudrait une baignoire immense.'),
+  K('Les tomates sont des fruits.', true, 'Pour les botanistes, c’est un fruit car elle contient des graines.'),
+  K('Le diamant est fait de carbone, comme le charbon.', true, 'Même matière, mais les atomes sont rangés différemment.'),
+  K('La Grande Muraille de Chine se voit à l’œil nu depuis la Lune.', false, 'Elle est bien trop fine : même depuis l’orbite basse, c’est très difficile à voir.'),
+  K('Mars est la planète la plus chaude du système solaire.', false, 'C’est Vénus, à cause de son épais nuage de gaz qui retient la chaleur (plus de 460 °C).'),
+  K('Un jour sur Vénus dure plus longtemps qu’une année sur Vénus.', true, 'Elle tourne très lentement sur elle-même : 243 jours terrestres, contre 225 pour faire le tour du Soleil.'),
+  // Géographie & histoire
+  K('La France a plus de fuseaux horaires que tout autre pays.', true, 'Grâce à l’outre-mer, la France compte 12 fuseaux horaires, plus que la Russie ou les États-Unis.'),
+  K('L’Australie est plus large que la Lune.', true, 'L’Australie fait environ 4 000 km de large, la Lune 3 474 km de diamètre.'),
+  K('La capitale de l’Australie est Sydney.', false, 'C’est Canberra !'),
+  K('Le mont Blanc est le plus haut sommet d’Europe.', false, 'Le mont Elbrouz (Russie, 5 642 m) est plus haut. Le mont Blanc est le plus haut des Alpes.'),
+  K('La tour Eiffel grandit un peu en été.', true, 'Avec la chaleur, le métal se dilate : elle peut prendre jusqu’à 15 cm.'),
+  K('Napoléon était très petit.', false, 'Il mesurait environ 1,69 m, dans la moyenne de l’époque. La légende vient d’une confusion entre unités et de la propagande anglaise.'),
+  K('Les Vikings portaient des casques à cornes.', false, 'Aucun casque à cornes n’a été retrouvé : l’image vient d’un opéra du XIXe siècle.'),
+  K('Il existe un pays plus petit que le parc de Disneyland Paris.', true, 'Le Vatican (0,44 km²) est bien plus petit.'),
+  K('Le Sahara est le plus grand désert du monde.', false, 'Le plus grand est l’Antarctique : un désert, c’est un endroit où il ne pleut presque pas, même s’il fait froid.'),
+  K('Christophe Colomb pensait être arrivé en Inde.', true, 'C’est pour ça qu’on a appelé les habitants d’Amérique les « Indiens ».'),
+  K('La Statue de la Liberté a été offerte par la France aux États-Unis.', true, 'Elle a été construite en France puis offerte en 1886. Gustave Eiffel a conçu sa structure intérieure.'),
+  K('La Joconde est exposée au musée du Louvre.', true, 'Elle est protégée par une vitre blindée.'),
+  K('Les pyramides d’Égypte ont été construites par des esclaves.', false, 'Les archéologues pensent plutôt à des ouvriers payés et nourris, qui vivaient dans des villages à côté.'),
+  K('L’océan Pacifique est plus grand que tous les continents réunis.', true, 'Il couvre environ un tiers de la planète.'),
+  K('La Seine traverse Lyon.', false, 'Lyon est traversée par le Rhône et la Saône. La Seine traverse Paris.'),
+  // Culture, sport, jeux
+  K('Mario était plombier dès son premier jeu.', false, 'Dans Donkey Kong (1981), il était charpentier et s’appelait « Jumpman ».'),
+  K('Pikachu est le Pokémon numéro 1 du Pokédex.', false, 'Le n° 1, c’est Bulbizarre. Pikachu est le n° 25.'),
+  K('Minecraft est le jeu vidéo le plus vendu de l’histoire.', true, 'Plus de 300 millions d’exemplaires vendus.'),
+  K('Un match de foot dure 90 minutes, sans compter le temps additionnel.', true, 'Deux mi-temps de 45 minutes.'),
+  K('Les Jeux olympiques de Paris ont eu lieu en 2024.', true, 'Et Paris les avait déjà organisés en 1900 et 1924.'),
+  K('Le basket a été inventé aux États-Unis.', true, 'Par James Naismith en 1891… qui était canadien !'),
+  K('Mickey Mouse a été créé avant Donald Duck.', true, 'Mickey en 1928, Donald en 1934.'),
+  K('Harry Potter est né le 31 juillet.', true, 'Comme son autrice J. K. Rowling !'),
+  K('Il y a 7 couleurs dans un arc-en-ciel.', true, 'Rouge, orange, jaune, vert, bleu, indigo et violet.'),
+  K('Au Monopoly, la rue la plus chère est les Champs-Élysées.', false, 'C’est la rue de la Paix. Les Champs-Élysées sont juste avant.'),
+  K('Dans un jeu de 52 cartes, il y a 4 rois.', true, 'Un par couleur : cœur, carreau, trèfle et pique.'),
+  K('Bob l’éponge vit dans un ananas.', true, 'Sous la mer, à Bikini Bottom.'),
+  K('Le premier film de Pixar est « Le Monde de Nemo ».', false, 'C’est « Toy Story » (1995), le premier long-métrage entièrement en images de synthèse.'),
+  K('Les Schtroumpfs ont été créés en Belgique.', true, 'Par le dessinateur belge Peyo, en 1958.'),
+  K('Astérix vit en Bretagne.', true, 'Son village gaulois est en Armorique, l’actuelle Bretagne.'),
+  // Adultes / plus difficiles
+  A('Cléopâtre a vécu plus près de l’invention de l’iPhone que de la construction de la pyramide de Khéops.', true, 'Khéops : vers −2560. Cléopâtre : vers −30. L’iPhone : 2007.'),
+  A('L’université d’Oxford est plus ancienne que l’Empire aztèque.', true, 'Oxford enseignait dès 1096 ; Tenochtitlan a été fondée en 1325.'),
+  A('Le Coca-Cola était vert à l’origine.', false, 'Il a toujours été brun caramel.'),
+  A('Albert Einstein a eu de mauvaises notes en maths à l’école.', false, 'Il était excellent en maths : la légende vient d’un changement de notation en Suisse.'),
+  A('Le Canada a plus de lacs que tous les autres pays du monde réunis.', true, 'Environ 60 % des lacs de la planète.'),
+  A('Le mot « robot » vient d’une pièce de théâtre tchèque.', true, 'Il apparaît en 1920 dans « R.U.R. » de Karel Čapek ; « robota » veut dire « travail forcé ».'),
+  A('La guerre de Cent Ans a duré 100 ans.', false, 'Elle a duré 116 ans (1337-1453).'),
+  A('Les éléphants ont peur des souris.', false, 'Aucune preuve : ils sont surtout surpris par les mouvements brusques près de leurs pieds.'),
+  A('Marie Curie est la seule personne à avoir reçu un prix Nobel dans deux sciences différentes.', true, 'Physique (1903) et chimie (1911).'),
+  A('Les Beatles viennent de Londres.', false, 'Ils viennent de Liverpool.'),
+  A('L’Écosse a pour animal national la licorne.', true, 'Oui, une licorne, symbole de pureté et de force.'),
+  A('Le Brésil a gagné plus de Coupes du monde que n’importe quel pays.', true, 'Cinq titres : 1958, 1962, 1970, 1994 et 2002.'),
+  A('Zinédine Zidane a été expulsé en finale de la Coupe du monde 2006.', true, 'Pour un coup de tête à Marco Materazzi.'),
+  A('Le PSG a gagné la Ligue des champions avant l’OM.', false, 'L’OM l’a gagnée en 1993, le PSG en 2025.'),
+  A('Les fortune cookies viennent de Chine.', false, 'Ils ont été popularisés aux États-Unis, probablement par des immigrés japonais.'),
+  A('Le Japon compte plus de distributeurs automatiques que d’habitants.', false, 'Il y en a environ 4 millions pour 124 millions d’habitants… c’est déjà énorme.'),
+  A('Le croissant a été inventé en France.', false, 'Il s’inspire du « kipferl » autrichien, arrivé à Paris au XIXe siècle.'),
+  A('Il existe plus de façons de mélanger un jeu de 52 cartes que d’atomes sur Terre.', true, '52! ≈ 8 × 10⁶⁷ ordres possibles : chaque mélange est presque sûrement unique dans l’histoire.'),
+  A('Shakespeare a inventé plus de 1 700 mots anglais.', true, 'Il a créé ou popularisé des mots comme « lonely » ou « bedroom ».'),
+  A('Les bananes sont radioactives.', true, 'Très légèrement, à cause du potassium 40. Il faudrait en manger des millions pour que ce soit dangereux.'),
+  A('Le piment est piquant parce qu’il est chaud.', false, 'La capsaïcine trompe les récepteurs de la chaleur dans la bouche, sans changer la température.'),
+  A('Le Rubik’s Cube a été inventé par un Hongrois.', true, 'Ernő Rubik, professeur d’architecture, en 1974.'),
+  A('Le Titanic n’avait pas assez de canots pour tous les passagers.', true, 'Seulement 20 canots, pour environ la moitié des personnes à bord.'),
+  A('Le hamburger vient de Hambourg.', true, 'Son nom vient du « steak de Hambourg », apporté aux États-Unis par des immigrés allemands.'),
+  A('La France est le pays le plus visité au monde.', true, 'Environ 100 millions de touristes étrangers par an.'),
+  A('Un an sur Mercure dure moins de 100 jours terrestres.', true, 'Mercure fait le tour du Soleil en 88 jours.'),
+  A('L’Everest grandit encore chaque année.', true, 'De quelques millimètres par an, car la plaque indienne pousse toujours sous l’Asie.'),
+];

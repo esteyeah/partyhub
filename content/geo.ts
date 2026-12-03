@@ -1,0 +1,93 @@
+/**
+ * « Où c'est ? » : la photo d'un lieu célèbre (image principale de l'article Wikipédia `wiki`), il faut trouver le pays.
+ * `kids` : lieux très connus (mode −14 ans).
+ */
+export interface GeoItem {
+  place: string;
+  wiki: string;
+  country: string;
+  city?: string;
+  kids?: boolean;
+}
+
+const K = (place: string, wiki: string, country: string, city?: string): GeoItem => ({ place, wiki, country, city, kids: true });
+const A = (place: string, wiki: string, country: string, city?: string): GeoItem => ({ place, wiki, country, city });
+
+export const GEO_ITEMS: GeoItem[] = [
+  K('Tour Eiffel', 'Eiffel Tower', 'France', 'Paris'),
+  K('Mont-Saint-Michel', 'Mont-Saint-Michel', 'France'),
+  K('Château de Versailles', 'Palace of Versailles', 'France', 'Versailles'),
+  K('Arc de triomphe', 'Arc de Triomphe', 'France', 'Paris'),
+  K('Statue de la Liberté', 'Statue of Liberty', 'États-Unis', 'New York'),
+  K('Golden Gate Bridge', 'Golden Gate Bridge', 'États-Unis', 'San Francisco'),
+  K('Mont Rushmore', 'Mount Rushmore', 'États-Unis'),
+  K('Maison-Blanche', 'White House', 'États-Unis', 'Washington'),
+  K('Big Ben', 'Big Ben', 'Royaume-Uni', 'Londres'),
+  K('Tower Bridge', 'Tower Bridge', 'Royaume-Uni', 'Londres'),
+  K('Stonehenge', 'Stonehenge', 'Royaume-Uni'),
+  K('Colisée', 'Colosseum', 'Italie', 'Rome'),
+  K('Tour de Pise', 'Leaning Tower of Pisa', 'Italie', 'Pise'),
+  K('Venise', 'Grand Canal (Venice)', 'Italie', 'Venise'),
+  K('Sagrada Família', 'Sagrada Família', 'Espagne', 'Barcelone'),
+  K('Alhambra', 'Alhambra', 'Espagne', 'Grenade'),
+  K('Porte de Brandebourg', 'Brandenburg Gate', 'Allemagne', 'Berlin'),
+  K('Château de Neuschwanstein', 'Neuschwanstein Castle', 'Allemagne'),
+  K('Acropole', 'Acropolis of Athens', 'Grèce', 'Athènes'),
+  K('Santorin', 'Santorini', 'Grèce'),
+  K('Pyramides de Gizeh', 'Giza pyramid complex', 'Égypte', 'Le Caire'),
+  K('Sphinx', 'Great Sphinx of Giza', 'Égypte'),
+  K('Grande Muraille', 'Great Wall of China', 'Chine'),
+  K('Cité interdite', 'Forbidden City', 'Chine', 'Pékin'),
+  K('Taj Mahal', 'Taj Mahal', 'Inde', 'Agra'),
+  K('Mont Fuji', 'Mount Fuji', 'Japon'),
+  K('Opéra de Sydney', 'Sydney Opera House', 'Australie', 'Sydney'),
+  K('Uluru', 'Uluru', 'Australie'),
+  K('Christ Rédempteur', 'Christ the Redeemer (statue)', 'Brésil', 'Rio de Janeiro'),
+  K('Machu Picchu', 'Machu Picchu', 'Pérou'),
+  K('Chichén Itzá', 'Chichen Itza', 'Mexique'),
+  K('Chutes du Niagara', 'Niagara Falls', 'Canada'),
+  K('Burj Khalifa', 'Burj Khalifa', 'Émirats arabes unis', 'Dubaï'),
+  K('Petra', 'Petra', 'Jordanie'),
+  K('Basilique Saint-Pierre', "St. Peter's Basilica", 'Vatican'),
+  K('Manneken-Pis', 'Manneken Pis', 'Belgique', 'Bruxelles'),
+  K('Atomium', 'Atomium', 'Belgique', 'Bruxelles'),
+  K('Kremlin', 'Moscow Kremlin', 'Russie', 'Moscou'),
+  K('Cathédrale Saint-Basile', "Saint Basil's Cathedral", 'Russie', 'Moscou'),
+  K('Grand Canyon', 'Grand Canyon', 'États-Unis'),
+  K('Times Square', 'Times Square', 'États-Unis', 'New York'),
+  K('Kilimandjaro', 'Mount Kilimanjaro', 'Tanzanie'),
+  A('Angkor Vat', 'Angkor Wat', 'Cambodge'),
+  A('Sainte-Sophie', 'Hagia Sophia', 'Turquie', 'Istanbul'),
+  A('Cappadoce', 'Cappadocia', 'Turquie'),
+  A('Moaï de l’île de Pâques', 'Moai', 'Chili'),
+  A('Tour CN', 'CN Tower', 'Canada', 'Toronto'),
+  A('Château Frontenac', 'Château Frontenac', 'Canada', 'Québec'),
+  A('Marina Bay Sands', 'Marina Bay Sands', 'Singapour'),
+  A('Petronas Towers', 'Petronas Towers', 'Malaisie', 'Kuala Lumpur'),
+  A('Baie d’Along', 'Ha Long Bay', 'Viêt Nam'),
+  A('Tour de Belém', 'Belém Tower', 'Portugal', 'Lisbonne'),
+  A('Moulins de Kinderdijk', 'Kinderdijk', 'Pays-Bas'),
+  A('Pont Charles', 'Charles Bridge', 'Tchéquie', 'Prague'),
+  A('Parlement de Budapest', 'Hungarian Parliament Building', 'Hongrie', 'Budapest'),
+  A('Lac de Bled', 'Lake Bled', 'Slovénie'),
+  A('Cervin', 'Matterhorn', 'Suisse'),
+  A('Château de Chillon', 'Chillon Castle', 'Suisse'),
+  A('Chutes Victoria', 'Victoria Falls', 'Zimbabwe'),
+  A('Montagne de la Table', 'Table Mountain', 'Afrique du Sud', 'Le Cap'),
+  A('Mosquée Hassan II', 'Hassan II Mosque', 'Maroc', 'Casablanca'),
+  A('Chefchaouen', 'Chefchaouen', 'Maroc'),
+  A('Salar d’Uyuni', 'Salar de Uyuni', 'Bolivie'),
+  A('Chutes d’Iguazú', 'Iguazu Falls', 'Argentine'),
+  A('Perito Moreno', 'Perito Moreno Glacier', 'Argentine'),
+  A('Temple d’or', 'Golden Temple', 'Inde', 'Amritsar'),
+  A('Pagode Shwedagon', 'Shwedagon Pagoda', 'Birmanie', 'Rangoun'),
+  A('Borobudur', 'Borobudur', 'Indonésie'),
+  A('Fushimi Inari', 'Fushimi Inari-taisha', 'Japon', 'Kyoto'),
+  A('Rizières de Banaue', 'Banaue Rice Terraces', 'Philippines'),
+  A('Blue Lagoon', 'Blue Lagoon (geothermal spa)', 'Islande'),
+  A('Geiranger', 'Geirangerfjord', 'Norvège'),
+  A('Pont du Gard', 'Pont du Gard', 'France'),
+  A('Dune du Pilat', 'Dune of Pilat', 'France'),
+  A('Hollywood Sign', 'Hollywood Sign', 'États-Unis', 'Los Angeles'),
+  A('Mosquée Cheikh Zayed', 'Sheikh Zayed Grand Mosque', 'Émirats arabes unis', 'Abou Dabi'),
+];

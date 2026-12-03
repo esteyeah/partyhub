@@ -9,6 +9,7 @@ import { ClosestGame } from '../closest/ClosestGame';
 import { DatesGame } from '../dates/DatesGame';
 import type { GameContext } from '../GameModule';
 import { MovieTitleGame } from '../movietitle/MovieTitleGame';
+import { EmojiGame, GeoGame, TrueFalseGame, WordGame } from '../simple/SimpleGames';
 import { PixelGame } from '../pixel/PixelGame';
 import { QuizGame } from '../quiz/QuizGame';
 import { RankGame } from '../rank/RankGame';
@@ -39,6 +40,10 @@ const SUB_GAMES: Partial<Record<GameId, Ctor>> = {
   closest: ClosestGame as unknown as Ctor,
   rank: RankGame as unknown as Ctor,
   order: OrderGame as unknown as Ctor,
+  geo: GeoGame as unknown as Ctor,
+  emoji: EmojiGame as unknown as Ctor,
+  truefalse: TrueFalseGame as unknown as Ctor,
+  word: WordGame as unknown as Ctor,
 };
 
 interface MixItem {
